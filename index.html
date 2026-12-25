@@ -603,7 +603,7 @@ footer .sp{flex:1}
 #inappBar{position:fixed;left:8px;right:8px;top:8px;z-index:60;display:flex;gap:10px;align-items:flex-start;background:#ffd84d;color:#2a1a00;font-size:14px;font-weight:700;line-height:1.5;padding:10px 12px;border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.45)}
 #inappBar.hidden{display:none}
 #inappBar button{flex:none;background:none;border:0;font-size:18px;font-weight:900;color:#2a1a00;cursor:pointer;padding:0 4px}
-#compModal .box{max-width:420px;text-align:center}
+#compModal .box,#comp2Modal .box{max-width:420px;text-align:center}
 #compModal h3{margin:0;font-size:24px;color:var(--gold)}
 #compModal p{color:#e8dcc8;font-size:15px;line-height:1.6;margin:0}
 #compModal .cpgift{display:flex;gap:12px;justify-content:center}
@@ -615,6 +615,8 @@ footer .sp{flex:1}
 .fsrow input{flex:1;min-width:0;font:16px "Noto Sans TC",sans-serif;color:#efe6d6;background:#0f0a05;border:1px solid #5a4630;border-radius:10px;padding:10px}
 #fsBox.hidden,#rcFs.hidden,.fsrow.hidden{display:none}
 #rcFs{display:grid;gap:10px}
+
+#comp2Modal .box{max-width:420px;text-align:center}#comp2Modal h3{margin:0;font-size:24px;color:var(--gold)}#comp2Modal p{color:#e8dcc8;font-size:15px;line-height:1.6;margin:0}#comp2Modal .cpgift{display:flex;gap:12px;justify-content:center}#comp2Modal .cpgift>div{flex:1;display:grid;gap:2px;padding:12px 8px;border-radius:14px;background:rgba(255,216,77,.1);border:1px solid rgba(255,216,77,.4)}#comp2Modal .cpgift b{font-size:26px;color:#ffd84d}#comp2Modal .cpgift span{font-size:13px;color:#e8dcc8}#comp2Modal .cpnote{font-size:12.5px;color:#b9a98f}
 </style>
 <style>
 /* 霓虹燈泡風（D4）：深色夜晚賭城背景、霓虹外框、機台燈泡跑馬燈。
@@ -1064,6 +1066,13 @@ nav .dot{box-shadow:0 0 0 2px #0c0516,0 0 8px #ff7a2f}
   <div class="cpgift"><div><b class="num" id="cpGold">3,000,000</b><span>金幣</span></div><div><b class="num" id="cpShard">20</b><span>運氣碎片</span></div></div>
   <p class="cpnote" id="cpNote">每個存檔可以領一次。</p>
   <div class="row"><button class="forgeBtn" id="cpGet">領取</button></div>
+</div></div>
+<div class="modal hidden" id="comp2Modal"><div class="box">
+  <h3>🎁 進度補償（加發）</h3>
+  <p>剛剛有玩家的進度不見了，再加發一份補償給大家：</p>
+  <div class="cpgift"><div><b class="num">1,000,000</b><span>金幣</span></div><div><b class="num">10</b><span>運氣碎片</span></div></div>
+  <p class="cpnote">每個存檔可以領一次。</p>
+  <div class="row"><button class="forgeBtn" id="cp2Get">領取</button></div>
 </div></div>
 <div class="modal hidden" id="modal"><div class="box">
   <h3 id="mTitle"></h3><p id="mText"></p>
@@ -2083,6 +2092,9 @@ const I18N_EN={
 "領取": "Claim",
 "領取進度補償：100 萬金幣、10 枚運氣碎片": "Claimed compensation: 1,000,000 coins and 10 Luck Shards",
 "領取進度補償：{0} 金幣、{1} 枚運氣碎片": "Claimed compensation: {0} coins and {1} Luck Shards",
+"🎁 進度補償（加發）": "🎁 Extra compensation",
+"剛剛有玩家的進度不見了，再加發一份補償給大家：": "Some players just lost their progress, so here's an extra gift for everyone:",
+"領取加發補償：100 萬金幣、10 枚運氣碎片": "Claimed extra compensation: 1,000,000 coins and 10 Luck Shards",
 "你之前領過 100 萬金幣＋10 枚碎片，這次補發差額。": "You already claimed 1,000,000 coins and 10 shards, so this tops you up to the new amount.",
 "備份一下進度吧！": "Back up your progress!",
 "手機瀏覽器有時候會把進度清掉。按下面的按鈕複製存檔碼，貼到 LINE（例如傳給自己）或記事本存起來，進度不見時貼回來就能接著玩。": "Phone browsers sometimes clear your progress. Copy your save code below and keep it in a chat (send it to yourself) or a notes app. If your progress disappears, paste it back to continue.",
@@ -9037,10 +9049,22 @@ const FireSave=(()=>{
   $('bkFs').addEventListener('click',()=>{$('bkModal').classList.add('hidden');$('btnSave').click();setTimeout(()=>$('fsNick').focus(),100)});
 })();
 
+/* 加發補償（2026-12-25 晚上）：每個存檔再領一次 100 萬金幣＋10 枚運氣碎片（跟上面那份補償分開算，等那份領完才跳）。 */
+(()=>{
+  if(S.comp1225c)return;
+  const m=$('comp2Modal');
+  const tryShow=()=>{if(S.comp1225c||SAVE_LOCK)return;if(anyModal()||!S.comp1225b){setTimeout(tryShow,1000);return}m.classList.remove('hidden')};
+  $('cp2Get').addEventListener('click',()=>{if(S.comp1225c)return;
+    S.comp1225c=1;S.gold+=1000000;S.shards+=10;S.life+=10;
+    log(TR("領取加發補償：100 萬金幣、10 枚運氣碎片"));m.classList.add('hidden');
+    try{render()}catch(e){}save();sfx&&sfx('win')});
+  setTimeout(tryShow,3500);
+})();
+
 /* 自動更新（2026-12-25）：自己網站版每 60 秒檢查一次有沒有新版本（version.json），
    有的話先存檔再重新整理，讓正在玩的人也馬上拿到新功能和補償。claude.ai 版由 Claude 自己負責換新版。 */
 (()=>{
-  const BUILD='20261225211742';
+  const BUILD='20261225212239';
   if(!FireSave.ok||BUILD.startsWith('__'))return;
   const check=async()=>{if(document.hidden||SAVE_LOCK||anyModal())return;
     try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=await r.json();
