@@ -1804,6 +1804,7 @@ const I18N_EN={
 "轉 1 次": "Spin ×1",
 "轉 10 次": "Spin ×10",
 "1 次 {0} 金幣｜10 次 {1} 金幣（每轉一次會變貴，最多漲到 {2}，熔爐重生後恢復）": "1 spin: {0} coins | 10 spins: {1} coins (price rises each spin up to {2}, resets on Forge Rebirth)",
+"1 次 {0} 金幣｜10 次 {1} 金幣（每轉一次會變貴，最多漲到 {2}，熔爐重生後恢復，上限跟著重生次數提高）": "1 spin {0} coins | 10 spins {1} coins (each spin costs more, up to {2}; resets after a Forge rebirth, and the cap rises with every rebirth)",
 "1 次 {0} 收藏碎片｜10 次 {1} 收藏碎片": "1 spin: {0} Collection Shards | 10 spins: {1} Collection Shards",
 "已集滿：{0}機收益 ×1.5": "Complete: {0} Machine income ×1.5",
 "集滿後{0}機收益 ×1.5": "Complete set: {0} Machine income ×1.5",
@@ -8349,8 +8350,9 @@ function buy(sl,u){
 /* 運氣機器收藏館 — 12-gacha.js */
 /* ---- blind box ---- */
 // 幸運轉蛋機：每轉一次貴 15%（再乘重生加價、收藏折扣），單次最多 BOX_CAP
-const BOX_CAP=16000000;  // 單次最高 1,600 萬（2026-12-24 ×8）（已含重生加價和收藏折扣）
-const boxCost=(b,n)=>{if(!b.gold)return b.cost*n;let t=0;for(let i=0;i<n;i++)t+=Math.min(BOX_CAP,Math.ceil(300*ECO*Math.pow(1.15,S.runBoxes+i)*(1+.05*(S.resets||0))*(1-colB('box'))));return t};
+// 2026-12-25：上限跟著熔爐重生次數一直漲：1,000 萬起，每重生一次 +500 萬（重生 2 次 2,000 萬、10 次 6,000 萬…）
+const boxCap=()=>10000000*(1+.5*(S.resets||0));
+const boxCost=(b,n)=>{if(!b.gold)return b.cost*n;let t=0;for(let i=0;i<n;i++)t+=Math.min(boxCap(),Math.ceil(300*ECO*Math.pow(1.15,S.runBoxes+i)*(1+.05*(S.resets||0))*(1-colB('box'))));return t};
 const canBox=(b,n)=>b.gold?S.gold>=boxCost(b,n):S.frag>=boxCost(b,n);
 const IMG=it=>`img-col-${it.id}.webp`,ZIMG=i=>`img-zod-${i}.webp`,HIMG=h=>`img-hid-${h.id}.webp`;
 const PIC=(src,alt)=>`<div class="ic im"><img src="${src}" alt="${alt}" loading="lazy" decoding="async"></div>`;
@@ -8464,7 +8466,7 @@ function buildBoxes(){
 }
 function updBoxes(){
   BOXES.forEach(b=>{
-    $('bc_'+b.id).textContent=b.gold?TR("1 次 {0} 金幣｜10 次 {1} 金幣（每轉一次會變貴，最多漲到 {2}，熔爐重生後恢復）",fmt(boxCost(b,1)),fmt(boxCost(b,10)),fmt(BOX_CAP)):TR("1 次 {0} 收藏碎片｜10 次 {1} 收藏碎片",b.cost,b.cost*10);
+    $('bc_'+b.id).textContent=b.gold?TR("1 次 {0} 金幣｜10 次 {1} 金幣（每轉一次會變貴，最多漲到 {2}，熔爐重生後恢復，上限跟著重生次數提高）",fmt(boxCost(b,1)),fmt(boxCost(b,10)),fmt(boxCap())):TR("1 次 {0} 收藏碎片｜10 次 {1} 收藏碎片",b.cost,b.cost*10);
   });
   $('boxes').querySelectorAll('button').forEach(x=>{x.disabled=gBusy||!canBox(BOXES.find(b=>b.id===x.dataset.b),+x.dataset.n)});
   $('bFrag').textContent=fmt(S.frag);
@@ -9082,7 +9084,7 @@ const FireSave=(()=>{
 /* 自動更新（2026-12-25）：自己網站版每 60 秒檢查一次有沒有新版本（version.json），
    有的話先存檔再重新整理，讓正在玩的人也馬上拿到新功能和補償。claude.ai 版由 Claude 自己負責換新版。 */
 (()=>{
-  const BUILD='20261225215505';
+  const BUILD='20261225220143';
   if(!FireSave.ok||BUILD.startsWith('__'))return;
   const check=async()=>{if(document.hidden||SAVE_LOCK||anyModal())return;
     try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=await r.json();
