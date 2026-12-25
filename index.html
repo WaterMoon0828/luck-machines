@@ -9037,6 +9037,17 @@ const FireSave=(()=>{
   $('bkFs').addEventListener('click',()=>{$('bkModal').classList.add('hidden');$('btnSave').click();setTimeout(()=>$('fsNick').focus(),100)});
 })();
 
+/* 自動更新（2026-12-25）：自己網站版每 60 秒檢查一次有沒有新版本（version.json），
+   有的話先存檔再重新整理，讓正在玩的人也馬上拿到新功能和補償。claude.ai 版由 Claude 自己負責換新版。 */
+(()=>{
+  const BUILD='20261225211742';
+  if(!FireSave.ok||BUILD.startsWith('__'))return;
+  const check=async()=>{if(document.hidden||SAVE_LOCK||anyModal())return;
+    try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=await r.json();
+      if(v&&v.build&&v.build!==BUILD){save();try{await FireSave.push(true)}catch(e){}SAVE_LOCK=true;location.reload()}}catch(e){}};
+  setInterval(check,60000);
+})();
+
 }
 </script>
 </body>
