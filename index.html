@@ -1061,8 +1061,8 @@ nav .dot{box-shadow:0 0 0 2px #0c0516,0 0 8px #ff7a2f}
 <div class="modal hidden" id="compModal"><div class="box">
   <h3>🎁 進度補償</h3>
   <p>有玩家反應進度不見，真的很抱歉！送上一份補償，感謝你幫忙測試：</p>
-  <div class="cpgift"><div><b class="num">1,000,000</b><span>金幣</span></div><div><b class="num">10</b><span>運氣碎片</span></div></div>
-  <p class="cpnote">每個存檔可以領一次。</p>
+  <div class="cpgift"><div><b class="num" id="cpGold">3,000,000</b><span>金幣</span></div><div><b class="num" id="cpShard">20</b><span>運氣碎片</span></div></div>
+  <p class="cpnote" id="cpNote">每個存檔可以領一次。</p>
   <div class="row"><button class="forgeBtn" id="cpGet">領取</button></div>
 </div></div>
 <div class="modal hidden" id="modal"><div class="box">
@@ -2082,6 +2082,8 @@ const I18N_EN={
 "每個存檔可以領一次。": "Each save can claim this once.",
 "領取": "Claim",
 "領取進度補償：100 萬金幣、10 枚運氣碎片": "Claimed compensation: 1,000,000 coins and 10 Luck Shards",
+"領取進度補償：{0} 金幣、{1} 枚運氣碎片": "Claimed compensation: {0} coins and {1} Luck Shards",
+"你之前領過 100 萬金幣＋10 枚碎片，這次補發差額。": "You already claimed 1,000,000 coins and 10 shards, so this tops you up to the new amount.",
 "備份一下進度吧！": "Back up your progress!",
 "手機瀏覽器有時候會把進度清掉。按下面的按鈕複製存檔碼，貼到 LINE（例如傳給自己）或記事本存起來，進度不見時貼回來就能接著玩。": "Phone browsers sometimes clear your progress. Copy your save code below and keep it in a chat (send it to yourself) or a notes app. If your progress disappears, paste it back to continue.",
 "下次再說": "Later",
@@ -8914,7 +8916,8 @@ const Cloud=(()=>{
       addEventListener('pagehide',()=>push(false));
     }catch(e){state='off';status()}
   }
-  setTimeout(init,500);
+  // 2026-12-25 暫停：自動接回雲端進度會把這台裝置的存檔換掉（玩家回報存檔被換成別的進度），改好「讓玩家自己選要哪一份」之前先不啟用
+  // setTimeout(init,500);
   return{on:()=>state==='on',pushNow:j=>ref?timeout(ref.set({json:j,t:Date.now()}),15000).catch(()=>{}):Promise.resolve(),status};
 })();
 
@@ -8938,6 +8941,7 @@ const Cloud=(()=>{
    3. 打開時這台裝置沒有存檔 → 先問「之前玩過嗎？」可以直接貼存檔碼接回進度 */
 const copyText=async(t)=>{t.focus();t.select();t.setSelectionRange(0,t.value.length);
   try{await navigator.clipboard.writeText(t.value);return true}catch(e){try{return document.execCommand('copy')}catch(e2){return false}}};
+const fmtFull=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,',');
 const anyModal=()=>[...document.querySelectorAll('.modal')].some(m=>!m.classList.contains('hidden'));
 const SaveRemind=(()=>{
   const EVERY=20*60;let sec=0,pending=false;
@@ -8965,15 +8969,19 @@ const SaveRemind=(()=>{
   setTimeout(()=>{if(SAVE_LOCK||(Cloud.on&&Cloud.on())||(typeof FireSave!=='undefined'&&FireSave.on()))return;m.classList.remove('hidden')},2500);
 })();
 
-/* 進度補償（2026-12-25）：每個存檔領一次 100 萬金幣＋10 枚運氣碎片。
+/* 進度補償（2026-12-25 調整）：每個存檔領一次 300 萬金幣＋20 枚運氣碎片。
+   已經領過第一版（100 萬＋10 碎片，S.comp1225）的存檔，補發差額 200 萬＋10 碎片。
    金幣不算進「本輪累計」，所以不會讓熔爐多熔出碎片；運氣碎片照一般獲得的方式算（也算進累積碎片）。 */
 (()=>{
-  if(S.comp1225)return;
+  if(S.comp1225b)return;
+  const old=!!S.comp1225,G=old?2000000:3000000,H=old?10:20;
   const m=$('compModal');
-  const tryShow=()=>{if(S.comp1225||SAVE_LOCK)return;if(anyModal()){setTimeout(tryShow,1000);return}m.classList.remove('hidden')};
-  $('cpGet').addEventListener('click',()=>{if(S.comp1225)return;
-    S.comp1225=1;S.gold+=1000000;S.shards+=10;S.life+=10;
-    log(TR("領取進度補償：100 萬金幣、10 枚運氣碎片"));m.classList.add('hidden');
+  $('cpGold').textContent=fmtFull(G);$('cpShard').textContent=String(H);
+  if(old)$('cpNote').textContent=TR("你之前領過 100 萬金幣＋10 枚碎片，這次補發差額。");
+  const tryShow=()=>{if(S.comp1225b||SAVE_LOCK)return;if(anyModal()){setTimeout(tryShow,1000);return}m.classList.remove('hidden')};
+  $('cpGet').addEventListener('click',()=>{if(S.comp1225b)return;
+    S.comp1225b=1;S.comp1225=1;S.gold+=G;S.shards+=H;S.life+=H;
+    log(TR("領取進度補償：{0} 金幣、{1} 枚運氣碎片",fmtFull(G),H));m.classList.add('hidden');
     try{render()}catch(e){}save();sfx&&sfx('win')});
   setTimeout(tryShow,3000);
 })();
