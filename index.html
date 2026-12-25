@@ -2313,7 +2313,8 @@ const COIN_UPS=[
 const DICE_UPS=[
   {id:'d_val',n:TR("骰點價值"),base:150,g:1.7,max:200,d:l=>TR("每點 {0} → {1} 金幣",pipV(l),pipV(l+1))},
   {id:'d_cnt',n:TR("多一顆骰子"),base:300,g:2.6,max:5,d:l=>TR("一次擲 {0} → {1} 顆",1+l,2+l)},
-  {id:'d_face',n:TR("骰面刻印"),base:1500,g:4,max:3,d:l=>TR("把最小點數往上刻 1")},
+  {id:'d_face',n:TR("骰面刻印"),base:12000,g:10,max:3,  // 2026-12-25 調貴（原 1500×4）：骰子多時刻印讓同點變多，收益可到 ×2 以上
+ d:l=>TR("把最小點數往上刻 1")},
   {id:'d_auto',n:TR("自動擲骰手"),base:400,g:2,max:15,d:l=>l?TR("間隔 {0} → {1} 秒",(dInt(l)/1000).toFixed(2),(dInt(l+1)/1000).toFixed(2)):TR("每 3 秒自動擲一次")}
 ];
 const PERKS=[
