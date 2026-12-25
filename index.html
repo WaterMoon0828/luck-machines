@@ -1758,6 +1758,15 @@ const I18N_EN={
 "自動 <b>{0}</b>": "Auto <b>{0}</b>",
 "｜本命 ×{0}": " | Birth sign ×{0}",
 "｜護符 +25%": " | Charm +25%",
+"｜護符 ★{0} +{1}%": " | Charm ★{0} +{1}%",
+"★{0}｜{1}座的機台收益 +{2}%": "★{0} | {1} machines earn +{2}%",
+"12 星座護符機率相同，重複抽到會升星（最高 ★5）": "All 12 charms are equally likely; duplicates raise stars (up to ★5)",
+"已滿星 → +{0} 收藏碎片": "Max stars → +{0} collection shards",
+"升星！★{0} → ★{1}": "Star up! ★{0} → ★{1}",
+"12 星座護符全部 ★3 以上！本命加成 ×2 → ×3": "All 12 zodiac charms at ★3+! Birth sign bonus ×2 → ×3",
+"12 星座護符全部 ★3 以上！本命加成升級為 ×3": "All 12 zodiac charms at ★3+! Birth sign bonus is now ×3",
+"★{0}｜{1}座機台 +{2}%": "★{0} | {1} machines +{2}%",
+"已收集 {0} / 12，其中 {1} 個 ★3 以上。第一次抽到是 ★1，重複抽到會升星，最高 ★5：★1 +10%、★2 +15%、★3 +20%、★4 +25%、★5 +35%。12 個都到 ★3 以上，本命星座的加成從 ×2 升級為 ×3。已經 ★5 再抽到，才會換成收藏碎片。": "Collected {0} / 12, {1} of them at ★3+. Your first copy is ★1 and duplicates raise its stars up to ★5: ★1 +10%, ★2 +15%, ★3 +20%, ★4 +25%, ★5 +35%. With all 12 at ★3 or higher, your birth sign bonus rises from ×2 to ×3. Duplicates of a ★5 charm turn into collection shards.",
 "{0}座{1}{2}": "{0}{1}{2}",
 "洗星座｜{0} 枚運氣碎片": "Reroll sign | {0} Luck Shards",
 "｜": " | ",
@@ -2582,7 +2591,7 @@ const BOXES=[
  {id:'b1',n:TR("幸運轉蛋機"),c:'#f2c14e',odds:[60,27,10,2.7,.3],gold:true},
  {id:'b2',n:TR("豪華轉蛋機"),c:'#b277ff',odds:[0,60,30,8.5,1.5],cost:10},
  {id:'b3',n:TR("至尊轉蛋機"),c:'#ff4d6a',odds:[0,0,70,25,5],cost:30},
- {id:'b4',n:TR("星座轉蛋機"),c:'#8f9bff',odds:[],cost:20,zod:true}
+ {id:'b4',n:TR("星座轉蛋機"),c:'#8f9bff',odds:[],cost:100,zod:true}
 ];
 const ACH=[
  ['a1',TR("初次轉蛋"),TR("轉 1 顆扭蛋"),()=>S.boxes,1,5],
@@ -2657,9 +2666,14 @@ const gm=()=>(1+.02*S.life)*(1+colB('all'))*starM('all')*(S.test?10:1);
 const hourIdx=()=>Math.floor(Date.now()/3600000);
 function hsh(a){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)}
 const signOf=sl=>sl.zh===hourIdx()&&sl.zo!=null?sl.zo:hsh(hourIdx()*7919+sl.id*104729+S.seed)%12;
-const zAll=()=>ZD.every((z,i)=>S.zcol[i]);
+/* 星座護符升星（2026-12-25）：第一次抽到 ★1，重複抽到升星，最高 ★5。S.zcol[z] 是累積抽到的張數。
+   12 個護符都到 ★3 以上，本命星座加成 ×2 → ×3。 */
+const Z_BON=[0,.10,.15,.20,.25,.35];
+const zStar=z=>Math.min(5,S.zcol[z]||0);
+const zBon=z=>Z_BON[zStar(z)];
+const zAll=()=>ZD.every((z,i)=>zStar(i)>=3);
 const ownMul=()=>(zAll()?3:2)+.5*stl(11);
-const zm=sl=>{const z=signOf(sl);let m=1;if(z===S.sign)m*=ownMul();if(S.zcol[z])m*=1.25;return m};
+const zm=sl=>{const z=signOf(sl);let m=1;if(z===S.sign)m*=ownMul();m*=1+zBon(z);return m};
 const fateOn=(sl,k)=>{const r=RT.get(sl);return !!(r&&r.fate&&r.fate.k===k&&r.fate.until>performance.now())};
 const tm=sl=>zm(sl)*starM(sl.t)*setM(sl.t)*((RT.has(sl)&&RT.get(sl).buff>performance.now())?2:1)*(fateOn(sl,'gold')?3:1);
 const rerollPrice=sl=>Math.max(1,Math.ceil(Math.pow(2,sl.zh===hourIdx()?(sl.zr||0):0)*(1-colB('zod'))));
@@ -8295,7 +8309,7 @@ function updFloor(){
     const bf=r.buff>performance.now()?`<span style="color:#7fe0b0">${TR("零號祝福 ×2 <b>{0} 秒</b>",Math.ceil((r.buff-performance.now())/1000))}</span>`:'';
     e.info.innerHTML=M.info(sl)+`<span>${TR("自動 <b>{0}</b>",al?(M.int(al)/(1+.1*stl(3))/1000).toFixed(2)+TR(" 秒"):TR("無"))}</span>`+bf+ff;
     const rkt=sl.k?TR("第 {0} 台｜升級 ×{1}",sl.k+1,fmt(costMul(sl))):'',rke=e.root.querySelector('.rk');if(rke.textContent!==rkt)rke.textContent=rkt;
-    const z=signOf(sl),own=z===S.sign,zs=e.root.querySelector('.zs'),zt=TR("{0}座{1}{2}",ZD[z][0],own?TR("｜本命 ×{0}",+ownMul().toFixed(1)):'',S.zcol[z]?TR("｜護符 +25%"):'');
+    const z=signOf(sl),own=z===S.sign,zs=e.root.querySelector('.zs'),zt=TR("{0}座{1}{2}",ZD[z][0],own?TR("｜本命 ×{0}",+ownMul().toFixed(1)):'',S.zcol[z]?TR("｜護符 ★{0} +{1}%",zStar(z),Math.round(zBon(z)*100)):'');
     if(zs.textContent!==zt){zs.textContent=zt;zs.style.setProperty('--zc',ZD[z][2]);zs.classList.toggle('own',own);e.root.classList.toggle('ownz',own)}
     const zb=e.root.querySelector('.zbtn'),zp=rerollPrice(sl),zbt=TR("洗星座｜{0} 枚運氣碎片",zp);if(zb.textContent!==zbt)zb.textContent=zbt;zb.disabled=S.shards<zp;
     {const now=performance.now();r.buf=r.buf.filter(x=>now-x[0]<10000);const rate=r.buf.reduce((a,x)=>a+x[1],0)/10;
@@ -8344,16 +8358,16 @@ function rollTier(o){let r=Math.random()*100;for(let i=0;i<5;i++){r-=o[i];if(r<0
 function openZod(b,n){
   S.frag-=boxCost(b,n);
   const res=[];
-  for(let i=0;i<n;i++){const z=Math.floor(Math.random()*12),dup=!!S.zcol[z];S.zcol[z]=(S.zcol[z]||0)+1;S.boxes++;if(dup){const f=Math.round(5*(1+.5*stl(10)));S.frag+=f;S.fragLife+=f}res.push({z,dup})}
+  for(let i=0;i<n;i++){const z=Math.floor(Math.random()*12),was=zStar(z);S.zcol[z]=(S.zcol[z]||0)+1;S.boxes++;let f=0;if(was>=5){f=Math.round(20*(1+.5*stl(10)));S.frag+=f;S.fragLife+=f}res.push({z,was,now:zStar(z),f})}  // 已經 ★5 再抽到才換成收藏碎片
   $('rvTitle').textContent=`${b.n} × ${n}`;
-  $('rvItems').innerHTML=res.map((r,i)=>`<div class="itm hi" style="--tc:${ZD[r.z][2]};--d:${i*70}ms">${PIC(ZIMG(r.z),ZD[r.z][0])}<div class="nm">${TR("{0}護符",ZD[r.z][0])}</div><div class="bn">${TR("{0}座的機台收益 +25%",ZD[r.z][0])}</div><div class="tag2" style="color:${r.dup?'#b9a8d8':'#7fe0b0'}">${r.dup?TR("重複 → +{0} 收藏碎片",Math.round(5*(1+.5*stl(10)))):'NEW!'}</div></div>`).join('');
+  $('rvItems').innerHTML=res.map((r,i)=>`<div class="itm hi" style="--tc:${ZD[r.z][2]};--d:${i*70}ms">${PIC(ZIMG(r.z),ZD[r.z][0])}<div class="nm">${TR("{0}護符",ZD[r.z][0])}</div><div class="bn">${TR("★{0}｜{1}座的機台收益 +{2}%",r.now,ZD[r.z][0],Math.round(Z_BON[r.now]*100))}</div><div class="tag2" style="color:${r.was?'#ffd84d':'#7fe0b0'}">${!r.was?'NEW!':r.f?TR("已滿星 → +{0} 收藏碎片",r.f):TR("升星！★{0} → ★{1}",r.was,r.now)}</div></div>`).join('');
   save();
   const nz=res.some(r=>!r.dup);
   gacha(b.id,ZD[res[0].z][2],()=>{
     {const hz=res.find(r=>!r.dup)||res[0];
      if(n>1)revealSeq(res.map(r=>({img:ZIMG(r.z),name:TR("{0}護符",ZD[r.z][0]),tier:r.dup?1:2,color:ZD[r.z][2],dup:r.dup,label:r.dup?'':TR("新護符！")})),{img:ZIMG(hz.z),name:TR("{0}護符",ZD[hz.z][0]),tier:nz?2:1,color:ZD[hz.z][2],label:nz?TR("新護符！"):''});
      else showReveal(ZD[res[0].z][2],nz?2:1,nz?TR("新護符！"):'',ZIMG(hz.z),TR("{0}護符",ZD[hz.z][0]),res[0].dup)}
-    if(zAll()&&!S.zlog){S.zlog=1;log(TR("12 星座護符集滿！本命加成 ×2 → ×3"));toast(TR("12 星座護符集滿！本命加成升級為 ×3"))}
+    if(zAll()&&!S.zlog){S.zlog=1;log(TR("12 星座護符全部 ★3 以上！本命加成 ×2 → ×3"));toast(TR("12 星座護符全部 ★3 以上！本命加成升級為 ×3"))}
     checkSkins();checkAch();buildDex();render();save();
   },nz?2:1);
 }
@@ -8443,7 +8457,7 @@ function showReveal(color,tier,label,img,name,dup,quick){
 const GIFT=c=>`<svg class="gift" viewBox="0 0 84 84"><rect x="12" y="34" width="60" height="42" rx="6" fill="${c}"/><rect x="8" y="24" width="68" height="14" rx="4" fill="${c}" stroke="#160c2a" stroke-opacity=".25" stroke-width="2"/><rect x="37" y="24" width="10" height="52" fill="#fff" opacity=".85"/><path d="M42 24c-10-14-24-10-18 0zM42 24c10-14 24-10 18 0z" fill="#fff" opacity=".9"/><text x="42" y="64" text-anchor="middle" font-size="18" font-weight="900" fill="#160c2a" opacity=".55">?</text></svg>`;
 function buildBoxes(){
   $('boxes').innerHTML=BOXES.map(b=>`<div class="bx" style="--bc:${b.c}">${GACHA(b)}<h3>${b.n}</h3>
-    <div class="odds">${b.zod?`<span>${TR("12 星座護符，每個機率相同")}</span>`:b.odds.map((o,i)=>o?`<span style="color:${TIERS[i].c}">${TIERS[i].n} <b>${o}%</b></span>`:'').join('')}</div>
+    <div class="odds">${b.zod?`<span>${TR("12 星座護符機率相同，重複抽到會升星（最高 ★5）")}</span>`:b.odds.map((o,i)=>o?`<span style="color:${TIERS[i].c}">${TIERS[i].n} <b>${o}%</b></span>`:'').join('')}</div>
     <p id="bc_${b.id}"></p>
     <div class="row"><button data-b="${b.id}" data-n="1">${TR("轉 1 次")}</button><button data-b="${b.id}" data-n="10">${TR("轉 10 次")}</button></div></div>`).join('');
   $('boxes').querySelectorAll('button').forEach(x=>x.addEventListener('click',()=>openBox(x.dataset.b,+x.dataset.n)));
@@ -8472,8 +8486,8 @@ function buildDex(){
   if(colB('forge'))parts.push(TR("熔爐運氣碎片 +20%"));if(colB('offline'))parts.push(TR("離線效率 60%"));if(colB('box'))parts.push(TR("幸運轉蛋機 -30%"));if(colB('zod'))parts.push(TR("洗星座半價"));
   SERIES.forEach(se=>{if(seriesDone(se.k))parts.push(TR("{0}集滿 ×1.5",se.n))});
   $('bonusSum').textContent=TR("目前收藏加成：")+(parts.length?parts.join(TR("、")):TR("還沒有，先轉一顆扭蛋吧"));
-  $('zdex').innerHTML=ZD.map((z,i)=>`<div class="sg${S.zcol[i]?'':' no'}"${S.zcol[i]?` data-v="z:${i}" tabindex="0"`:''} style="--zc:${z[2]}">${S.zcol[i]?`<img class="zimg" src="${ZIMG(i)}" alt="" loading="lazy">`:''}<b>${S.zcol[i]?z[0]:TR("？")}</b><small>${z[1]}</small><small>${S.zcol[i]?TR("{0}座機台 +25%{1}",z[0],S.zcol[i]>1?TR("｜累積 {0} 張",S.zcol[i]):''):TR("未取得")}</small></div>`).join('');
-  $('zsum').textContent=TR("已收集 {0} / 12。集滿 12 個，本命星座的加成從 ×2 升級為 ×3。護符下方的「累積 X 張」是抽到的張數，重複抽到會換成收藏碎片，加成不會疊加。",ZD.filter((z,i)=>S.zcol[i]).length);
+  $('zdex').innerHTML=ZD.map((z,i)=>`<div class="sg${S.zcol[i]?'':' no'}"${S.zcol[i]?` data-v="z:${i}" tabindex="0"`:''} style="--zc:${z[2]}">${S.zcol[i]?`<img class="zimg" src="${ZIMG(i)}" alt="" loading="lazy">`:''}<b>${S.zcol[i]?z[0]:TR("？")}</b><small>${z[1]}</small><small>${S.zcol[i]?TR("★{0}｜{1}座機台 +{2}%",zStar(i),z[0],Math.round(zBon(i)*100)):TR("未取得")}</small></div>`).join('');
+  $('zsum').textContent=TR("已收集 {0} / 12，其中 {1} 個 ★3 以上。第一次抽到是 ★1，重複抽到會升星，最高 ★5：★1 +10%、★2 +15%、★3 +20%、★4 +25%、★5 +35%。12 個都到 ★3 以上，本命星座的加成從 ×2 升級為 ×3。已經 ★5 再抽到，才會換成收藏碎片。",ZD.filter((z,i)=>S.zcol[i]).length,ZD.filter((z,i)=>zStar(i)>=3).length);
   buildBadges();
   $('achs').innerHTML=ACH.map(a=>{const v=Math.min(a.goal,a.f()),d=!!S.ach[a.id];return `<div class="ach${d?' done':''}"><span class="n">${a.n}</span><span class="d">${a.d}</span><div class="bar"><i style="width:${v/a.goal*100}%"></i></div><span class="r">${d?TR("已達成"):v+' / '+a.goal}${a.rw?TR("｜獎勵 {0} 收藏碎片",a.rw):''}</span></div>`}).join('');
 }
@@ -8524,7 +8538,7 @@ function viewInfo(v){const[k,id]=[v.slice(0,1),v.slice(2)];
   if(k==='c'){const it=ITEMS.find(i=>i.id===id),T=TIERS[it.t],se=SERIES.find(x=>x.k===it.se);return{img:IMG(it),name:it.n,c:T.c,tier:T.n,sub:se?se.n:'',desc:itemDesc(it),cnt:0}}
   if(k==='b'){const b=BADGES.find(x=>x.id===id),t=bTier(b);return{img:b.img,name:b.n,c:BT_C[t],tier:TR("{0}徽章",BT_N()[t]),sub:b.req()[Math.max(0,t-1)][0],desc:TR("掛上展示牆：{0}",bBonusTxt(b,t)),cnt:0}}
   if(k==='h'){const h=HIDDEN.find(x=>x.id===id);return{img:HIMG(h),name:h.n,c:'#e9d8ff',tier:TR("隱藏收藏"),sub:h.d,desc:TR("{0}收益 +{1}%",TG[h.g],Math.round(h.v*100)),cnt:0}}
-  const i=+id,z=ZD[i];return{img:ZIMG(i),name:TR("{0}護符",z[0]),c:z[2],tier:TR("星座護符"),sub:z[1],desc:TR("{0}座的機台收益 +25%",z[0]),cnt:S.zcol[i],zc:1}}
+  const i=+id,z=ZD[i];return{img:ZIMG(i),name:TR("{0}護符",z[0]),c:z[2],tier:TR("星座護符"),sub:z[1],desc:TR("★{0}｜{1}座的機台收益 +{2}%",zStar(i),z[0],Math.round(zBon(i)*100)),cnt:S.zcol[i],zc:1}}
 let VCUR=null;
 function openView(v){
   let m=$('viewer');
@@ -9068,7 +9082,7 @@ const FireSave=(()=>{
 /* 自動更新（2026-12-25）：自己網站版每 60 秒檢查一次有沒有新版本（version.json），
    有的話先存檔再重新整理，讓正在玩的人也馬上拿到新功能和補償。claude.ai 版由 Claude 自己負責換新版。 */
 (()=>{
-  const BUILD='20261225215224';
+  const BUILD='20261225215505';
   if(!FireSave.ok||BUILD.startsWith('__'))return;
   const check=async()=>{if(document.hidden||SAVE_LOCK||anyModal())return;
     try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=await r.json();
