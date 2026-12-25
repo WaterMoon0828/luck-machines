@@ -8350,8 +8350,8 @@ function buy(sl,u){
 /* 運氣機器收藏館 — 12-gacha.js */
 /* ---- blind box ---- */
 // 幸運轉蛋機：每轉一次貴 15%（再乘重生加價、收藏折扣），單次最多 BOX_CAP
-// 2026-12-25：上限跟著熔爐重生次數一直漲：1,000 萬起，每重生一次 +500 萬（重生 2 次 2,000 萬、10 次 6,000 萬…）
-const boxCap=()=>10000000*(1+.5*(S.resets||0));
+// 2026-12-25：上限跟著熔爐重生次數一直漲：1,000 萬起，每重生一次 +1,000 萬（重生 4 次 5,000 萬、10 次 1.1 億…）
+const boxCap=()=>10000000*(1+(S.resets||0));
 const boxCost=(b,n)=>{if(!b.gold)return b.cost*n;let t=0;for(let i=0;i<n;i++)t+=Math.min(boxCap(),Math.ceil(300*ECO*Math.pow(1.15,S.runBoxes+i)*(1+.05*(S.resets||0))*(1-colB('box'))));return t};
 const canBox=(b,n)=>b.gold?S.gold>=boxCost(b,n):S.frag>=boxCost(b,n);
 const IMG=it=>`img-col-${it.id}.webp`,ZIMG=i=>`img-zod-${i}.webp`,HIMG=h=>`img-hid-${h.id}.webp`;
@@ -9084,7 +9084,7 @@ const FireSave=(()=>{
 /* 自動更新（2026-12-25）：自己網站版每 60 秒檢查一次有沒有新版本（version.json），
    有的話先存檔再重新整理，讓正在玩的人也馬上拿到新功能和補償。claude.ai 版由 Claude 自己負責換新版。 */
 (()=>{
-  const BUILD='20261225220143';
+  const BUILD='20261225220752';
   if(!FireSave.ok||BUILD.startsWith('__'))return;
   const check=async()=>{if(document.hidden||SAVE_LOCK||anyModal())return;
     try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=await r.json();
