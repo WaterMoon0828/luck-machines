@@ -246,14 +246,10 @@ html[lang=en] .tile .tz{font-size:11px}
 .tile .tzi.no{filter:brightness(0) invert(1);opacity:.28}
 .tile.sel .tzi.no{filter:brightness(0);opacity:.35}
 @media(max-width:520px){.tile .tz{flex-direction:column;gap:0}.tile .tzi{width:26px;height:26px}}
-/* 配置圖收合時的星座護符縮圖列 */
-#mapZods{display:none}
-#map.min #mapZods{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-#mapZods .mzi{display:flex;flex-direction:column;align-items:center;gap:1px;min-width:52px;padding:4px 4px 3px;border-radius:12px;border:1px solid color-mix(in srgb,var(--zc) 55%,transparent);background:rgba(255,255,255,.04);color:var(--zc);font:700 11px "Noto Sans TC",sans-serif;cursor:pointer}
-#mapZods .mzi.own{box-shadow:0 0 0 2px #ffd84d inset}
-#mapZods img{width:38px;height:38px;object-fit:contain;filter:drop-shadow(0 1px 2px rgba(0,0,0,.5))}
-#mapZods img.no{filter:brightness(0) invert(1);opacity:.28}
-@media(max-width:520px){#mapZods .mzi{min-width:0;flex:1 0 17%}#mapZods img{width:30px;height:30px}}
+/* 本命星座旁的護符縮圖 */
+#ownSign{display:inline-flex;align-items:center;gap:6px}
+#ownSign .osi{width:34px;height:34px;object-fit:contain;filter:drop-shadow(0 1px 2px rgba(0,0,0,.5))}
+#ownSign .osi.no{filter:brightness(0) invert(1);opacity:.3}
 </style>
 <style>
 #pStar .panel{background:#0e1236;border-color:#252b66;box-shadow:0 8px 0 #12163d}
@@ -883,7 +879,6 @@ nav .dot{box-shadow:0 0 0 2px #0c0516,0 0 8px #ff7a2f}
 <main id="pMach">
   <section id="map">
     <div class="mtop"><h2>配置圖</h2><span id="ownSign"></span><small id="zClock"></small><span class="mbtns"><button id="btnSwap">交換位置</button><button id="btnMapMin" aria-expanded="true">收合</button></span></div>
-    <div id="mapZods"></div>
     <div id="mapGrid"></div>
     <small class="mhint" style="color:var(--mute);font-size:13px">上下左右相鄰的機台會連動，金色連線代表目前有連動技能生效。點格子跳到那台機器；按「交換位置」再點兩格可以交換。</small>
   </section>
@@ -8264,14 +8259,10 @@ function buildMap(){
 const SHORT={coin:TR("硬幣"),dice:TR("骰子"),card:TR("撲克"),slot:TR("拉霸"),plink:TR("彈珠"),roul:TR("輪盤"),scratch:TR("刮刮"),dig:TR("挖寶"),disc:TR("飛鏢"),push:TR("推幣"),fate:TR("命運")};
 function pairLinked(a,b){const A=S.slots[a],B=S.slots[b];if(!A||!B||a>=S.open||b>=S.open)return false;return LINKS.some(k=>has(k.p)&&((A.t===k.a&&(k.b==='*'||B.t===k.b))||(B.t===k.a&&(k.b==='*'||A.t===k.b))))}
 function updMap(){
-  /* 收合時：一排顯示每台機器目前的星座護符縮圖（沒收集到的是剪影），點一下跳到那台機器 */
-  {const mz=$('mapZods');if(mz){const h=S.mapMin?S.slots.slice(0,S.open).map((sl,i)=>{if(!sl)return'';const z=signOf(sl);
-      return `<button class="mzi${z===S.sign?' own':''}" data-i="${i}" title="#${i+1} ${SHORT[sl.t]}｜${ZD[z][0]}座" style="--zc:${ZD[z][2]}"><img class="${S.zcol[z]?'':'no'}" src="${ZIMG(z)}" alt=""><span>${ZD[z][0]}</span></button>`}).join(''):'';
-    if(mz._h!==h){mz._h=h;mz.innerHTML=h}}}
   $('mapGrid').querySelectorAll('.tile').forEach(b=>{
     const i=+b.dataset.i,sl=S.slots[i],open=i<S.open;
     const z=sl?signOf(sl):null;
-    const html=!open?`<span class="tn">#${i+1}</span><span class="tt">${i===S.open?TR("可開啟"):TR("未開啟")}</span>`:sl?`<span class="tn">#${i+1}</span><span class="tt">${SHORT[sl.t]}</span><span class="tz" style="color:${ZD[z][2]}"><img class="tzi${S.zcol[z]?'':' no'}" src="${ZIMG(z)}" alt="" draggable="false">${ZD[z][0]}</span>`:`<span class="tn">#${i+1}</span><span class="tt">${TR("空")}</span>`;
+    const html=!open?`<span class="tn">#${i+1}</span><span class="tt">${i===S.open?TR("可開啟"):TR("未開啟")}</span>`:sl?`<span class="tn">#${i+1}</span><span class="tt">${SHORT[sl.t]}</span><span class="tz" style="color:${ZD[z][2]}">${ZD[z][0]}</span>`:`<span class="tn">#${i+1}</span><span class="tt">${TR("空")}</span>`;
     if(b.innerHTML!==html)b.innerHTML=html;
     b.className='tile'+(open?'':' locked')+(sl&&open?' t-'+sl.t:'')+(sl&&open&&z===S.sign?' own':'')+(swapSel===i?' sel':'')+(sl&&open&&RT.has(sl)&&RT.get(sl).fate&&RT.get(sl).fate.until>performance.now()?' fated':'');
     b.disabled=!open;
@@ -8279,7 +8270,7 @@ function updMap(){
   $('mapGrid').querySelectorAll('.cn').forEach(c=>c.classList.toggle('on',pairLinked(+c.dataset.a,+c.dataset.b)));
   $('btnSwap').classList.toggle('on',swapMode);$('btnSwap').textContent=swapMode?(swapSel==null?TR("點第一格"):TR("點要交換的格子")):TR("交換位置");
   const left=3600-Math.floor(Date.now()/1000)%3600;$('zClock').textContent=TR("星座 {0} 分 {1} 秒後全部重抽",Math.floor(left/60),left%60);
-  $('ownSign').textContent=S.sign!=null?TR("本命：{0}座（×{1}）",ZD[S.sign][0],+ownMul().toFixed(1)):'';
+  {const os=$('ownSign'),h=S.sign!=null?`<img class="osi${S.zcol[S.sign]?'':' no'}" src="${ZIMG(S.sign)}" alt="">${TR("本命：{0}座（×{1}）",ZD[S.sign][0],+ownMul().toFixed(1))}`:'';if(os._h!==h){os._h=h;os.innerHTML=h}}  // 本命星座旁放護符縮圖（沒收集到是剪影）
 }
 $('mapGrid').addEventListener('click',e=>{
   const b=e.target.closest('.tile');if(!b||b.disabled)return;const i=+b.dataset.i;
@@ -8288,7 +8279,6 @@ $('mapGrid').addEventListener('click',e=>{
 });
 $('btnSwap').addEventListener('click',()=>{swapMode=!swapMode;swapSel=null;updMap()});
 function applyMapMin(){const m=!!S.mapMin;$('map').classList.toggle('min',m);$('btnMapMin').textContent=m?TR("展開"):TR("收合");$('btnMapMin').setAttribute('aria-expanded',!m);if(m){swapMode=false;swapSel=null}}
-$('mapZods').addEventListener('click',e=>{const b=e.target.closest('.mzi');if(!b)return;const m=document.querySelector(`#floor .machine[data-i="${b.dataset.i}"]`);if(m)m.scrollIntoView({behavior:'smooth',block:'start'})});
 $('btnMapMin').addEventListener('click',()=>{S.mapMin=!S.mapMin;applyMapMin();updMap();save()});
 applyMapMin();
 function updFloor(){
@@ -9078,7 +9068,7 @@ const FireSave=(()=>{
 /* 自動更新（2026-12-25）：自己網站版每 60 秒檢查一次有沒有新版本（version.json），
    有的話先存檔再重新整理，讓正在玩的人也馬上拿到新功能和補償。claude.ai 版由 Claude 自己負責換新版。 */
 (()=>{
-  const BUILD='20261225214907';
+  const BUILD='20261225215224';
   if(!FireSave.ok||BUILD.startsWith('__'))return;
   const check=async()=>{if(document.hidden||SAVE_LOCK||anyModal())return;
     try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=await r.json();
