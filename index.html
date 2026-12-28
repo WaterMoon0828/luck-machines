@@ -621,6 +621,14 @@ footer .sp{flex:1}
 #rcFs{display:grid;gap:10px}
 
 #comp2Modal .box{max-width:420px;text-align:center}#comp2Modal h3{margin:0;font-size:24px;color:var(--gold)}#comp2Modal p{color:#e8dcc8;font-size:15px;line-height:1.6;margin:0}#comp2Modal .cpgift{display:flex;gap:12px;justify-content:center}#comp2Modal .cpgift>div{flex:1;display:grid;gap:2px;padding:12px 8px;border-radius:14px;background:rgba(255,216,77,.1);border:1px solid rgba(255,216,77,.4)}#comp2Modal .cpgift b{font-size:26px;color:#ffd84d}#comp2Modal .cpgift span{font-size:13px;color:#e8dcc8}#comp2Modal .cpnote{font-size:12.5px;color:#b9a98f}
+#fsPick .box{max-width:460px;text-align:center}
+#fsPick h3{margin:0;font-size:22px;color:var(--gold)}
+#fsPick p{color:#e8dcc8;font-size:14px;line-height:1.6;margin:0}
+#fsPick .fspk{display:grid;gap:10px}
+#fsPick .fsc{display:grid;gap:4px;text-align:left;padding:12px 14px;border-radius:14px;border:1px solid rgba(255,216,77,.45);background:rgba(255,216,77,.08);color:#efe6d6;font:14px/1.5 "Noto Sans TC",sans-serif;cursor:pointer;white-space:pre-line}
+#fsPick .fsc b{font-size:16px;color:#ffd84d}
+#fsPick .fsc:hover,#fsPick .fsc:focus-visible{background:rgba(255,216,77,.18)}
+#fsPick .cpnote{font-size:12.5px;color:#b9a98f}
 </style>
 <style>
 /* 霓虹燈泡風（D4）：深色夜晚賭城背景、霓虹外框、機台燈泡跑馬燈。
@@ -1077,6 +1085,12 @@ nav .dot{box-shadow:0 0 0 2px #0c0516,0 0 8px #ff7a2f}
   <div class="cpgift"><div><b class="num">1,000,000</b><span>金幣</span></div><div><b class="num">10</b><span>運氣碎片</span></div></div>
   <p class="cpnote">每個存檔可以領一次。</p>
   <div class="row"><button class="forgeBtn" id="cp2Get">領取</button></div>
+</div></div>
+<div class="modal hidden" id="fsPick"><div class="box">
+  <h3>要用哪一份進度？</h3>
+  <p>雲端上的進度和這台裝置上的不一樣。請選一份留下，另一份會被換掉。</p>
+  <div class="fspk"><button class="fsc" id="fpCloud"><b>☁ 雲端的進度</b><span id="fpCloudS"></span></button><button class="fsc" id="fpLocal"><b>📱 這台裝置的進度</b><span id="fpLocalS"></span></button></div>
+  <p class="cpnote">不確定的話，先選比較多金幣、碎片的那一份。</p>
 </div></div>
 <div class="modal hidden" id="modal"><div class="box">
   <h3 id="mTitle"></h3><p id="mText"></p>
@@ -2083,6 +2097,13 @@ const I18N_EN={
 "清除存檔": "Delete Save",
 "存檔備份": "Save Backup",
 "雲端帳號": "Cloud account",
+"要用哪一份進度？": "Which progress do you want to keep?",
+"雲端上的進度和這台裝置上的不一樣。請選一份留下，另一份會被換掉。": "The progress in the cloud is different from the one on this device. Pick one to keep; the other will be replaced.",
+"☁ 雲端的進度": "☁ Cloud progress",
+"📱 這台裝置的進度": "📱 This device",
+"不確定的話，先選比較多金幣、碎片的那一份。": "Not sure? Pick the one with more coins and shards.",
+"金幣 {0}｜運氣碎片 {1}｜熔爐 {2} 次｜機台 {3} 台": "Coins {0} | Luck Shards {1} | Forge {2}× | {3} machines",
+"最後存檔：{0}": "Last saved: {0}",
 "設定一組暱稱和 4 位數密碼，進度就會自動存到雲端。換手機、換瀏覽器時輸入同一組，就能接回進度。": "Set a nickname and a 4-digit PIN, and your progress saves to the cloud automatically. Enter the same pair on another phone or browser to continue.",
 "暱稱": "Nickname",
 "4 位數密碼": "4-digit PIN",
@@ -9031,20 +9052,44 @@ const FireSave=(()=>{
   async function hash(n,p){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('lm1|'+n.trim().toLowerCase()+'|'+p));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
   async function get(k){const r=await fetch(BASE+k+'?key='+API);if(r.status===404)return null;if(!r.ok)throw new Error('get '+r.status);const d=await r.json();const f=d.fields||{};return{json:f.json&&f.json.stringValue,t:+(f.t&&(f.t.integerValue||f.t.doubleValue)||0)}}
   async function put(k,j,t){const r=await fetch(BASE+k+'?key='+API,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:{json:{stringValue:j},t:{integerValue:String(t)},v:{integerValue:'1'}}})});if(!r.ok)throw new Error('put '+r.status)}
-  async function push(force){if(!key||busy||SAVE_LOCK)return;save();const j=JSON.stringify(S);if(!force&&j===last)return;busy=true;try{await put(key,j,S.t||Date.now());last=j}catch(e){}busy=false}
+  // 上次跟雲端同步時的雲端時間（這台存上去或讀下來的那一份）。雲端時間比這個新，代表別台裝置動過。
+  const LS='lm_fs_sync',sync=()=>+(ls.get(LS)||0),setSync=t=>ls.set(LS,String(t));
+  let picking=false;
+  async function push(force){if(!key||busy||SAVE_LOCK||picking||!$('fsPick').classList.contains('hidden'))return;save();const j=JSON.stringify(S);if(!force&&j===last)return;busy=true;
+    try{const c=await get(key);
+      if(c&&c.json&&c.t>sync()+1000&&!same(c)){busy=false;picking=true;const v=await pick(c);picking=false;if(v==='cloud'){useCloud(c);return}busy=true}
+      const t=S.t||Date.now();await put(key,j,t);last=j;setSync(t)}catch(e){}busy=false}
   function start(){if(timer)return;timer=setInterval(()=>push(false),20000);document.addEventListener('visibilitychange',()=>{if(document.hidden)push(false)});addEventListener('pagehide',()=>push(false))}
   // 登入：雲端有存檔就接回（重新整理），沒有就把目前進度存上去
-  async function login(n,p,{preferCloud=true}={}){
+  // 兩份進度不一樣時：先讓玩家選，不自動蓋掉（2026-12-28）
+  const brief=o=>{const n=(o.slots||[]).filter(Boolean).length,t=o.t?new Date(o.t):null;
+    return TR("金幣 {0}｜運氣碎片 {1}｜熔爐 {2} 次｜機台 {3} 台",fmt(o.gold||0),fmt(o.life||0),o.resets||0,n)+(t?'\n'+TR("最後存檔：{0}",t.toLocaleString()):'')};
+  const empty=()=>LOCAL_FRESH||(!S.life&&!S.resets&&S.slots.filter(Boolean).length<=1);
+  function pick(c){return new Promise(res=>{let o;try{o=JSON.parse(c.json)}catch(e){res('local');return}
+    const m=$('fsPick');$('fpCloudS').textContent=brief(o);save();$('fpLocalS').textContent=brief(S);m.classList.remove('hidden');
+    const done=v=>{m.classList.add('hidden');$('fpCloud').onclick=$('fpLocal').onclick=null;res(v)};
+    $('fpCloud').onclick=()=>done('cloud');$('fpLocal').onclick=()=>done('local')})}
+  function useCloud(c){setSync(c.t);SAVE_LOCK=true;try{Platform.saveNow(KEY,c.json)}catch(e){}window.name='lm_fs_loaded';location.reload()}
+  const same=c=>{try{const a=JSON.parse(c.json),b=JSON.parse(JSON.stringify(S));delete a.t;delete b.t;return JSON.stringify(a)===JSON.stringify(b)}catch(e){return false}};
+  async function login(n,p){
     n=(n||'').trim();p=(p||'').trim();
     if(n.length<2)return{err:TR("暱稱至少要 2 個字。")};if(!/^\d{4}$/.test(p))return{err:TR("密碼要是 4 位數字。")};
     const k=await hash(n,p);let c;try{c=await get(k)}catch(e){return{err:TR("連不上雲端，請確認網路後再試一次。")}}
     ls.set(LK,k);ls.set(LN,n);key=k;nick=n;
-    if(c&&c.json&&preferCloud){SAVE_LOCK=true;try{Platform.saveNow(KEY,c.json)}catch(e){}location.reload();return{loaded:true}}
+    if(c&&c.json&&!same(c)){
+      if(empty()){useCloud(c);return{loaded:true}}
+      if(await pick(c)==='cloud'){useCloud(c);return{loaded:true}}
+      setSync(c.t)}  // 選了這台的進度：下面存上去時不再重問
     await push(true);start();return{created:true}}
   function logout(){ls.set(LK,null);ls.set(LN,null);key=null;nick=''}
   async function init(){if(!ok)return;key=ls.get(LK);nick=ls.get(LN)||'';
     if(!key)return;
-    try{const c=await get(key);if(c&&c.json&&c.t>(S.t||0)+5000&&window.name!=='lm_fs_loaded'){SAVE_LOCK=true;try{Platform.saveNow(KEY,c.json)}catch(e){}window.name='lm_fs_loaded';location.reload();return}}catch(e){}
+    try{const c=await get(key);
+      if(c&&c.json&&!same(c)&&window.name!=='lm_fs_loaded'){
+        if(empty()){useCloud(c);return}
+        // 雲端比較新（例如在別台裝置玩過）→ 讓玩家選；這台比較新 → 照常把這台的進度存上去
+        if(c.t>sync()+1000){if(await pick(c)==='cloud'){useCloud(c);return}setSync(c.t)}}
+    }catch(e){}
     window.name='';push(true);start()}
   setTimeout(init,300);
   return{ok,login,logout,push,on:()=>!!key,nick:()=>nick};
@@ -9084,7 +9129,7 @@ const FireSave=(()=>{
 /* 自動更新（2026-12-25）：自己網站版每 60 秒檢查一次有沒有新版本（version.json），
    有的話先存檔再重新整理，讓正在玩的人也馬上拿到新功能和補償。claude.ai 版由 Claude 自己負責換新版。 */
 (()=>{
-  const BUILD='20261225220752';
+  const BUILD='20261228141628';
   if(!FireSave.ok||BUILD.startsWith('__'))return;
   const check=async()=>{if(document.hidden||SAVE_LOCK||anyModal())return;
     try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=await r.json();
