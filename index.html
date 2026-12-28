@@ -2,6 +2,9 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
+<!-- 運氣機器收藏館 © 2026 WaterMoon（弦旋）保留所有權利。未經作者書面同意，不得重製、散布、改作或用於任何其他用途。 -->
+<meta name="author" content="WaterMoon（弦旋）">
+<meta name="copyright" content="© 2026 WaterMoon（弦旋）All rights reserved.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>運氣機器收藏館</title>
 <meta name="claude:search" content="一款放置類增量網頁小遊戲的試玩原型。玩家翻硬幣、擲骰子、發撲克牌、拉拉霸、放彈珠、轉輪盤、刮刮樂、汪財挖寶、射飛盤、推幣機賺金幣，最後還有能改寫規則的命運之輪，用金幣轉扭蛋機收集五階級的幸運小物，十個機台位可以自由擺放與移動機器，購買升級與自動化，再透過熔爐重生換取永久技能。畫面是深綠賭桌絨布配金色與紅色點綴，類似 Incredicer 這類骰子放置遊戲。">
@@ -631,6 +634,9 @@ footer .sp{flex:1}
 #fsPick .fsc b{font-size:16px;color:#ffd84d}
 #fsPick .fsc:hover,#fsPick .fsc:focus-visible{background:rgba(255,216,77,.18)}
 #fsPick .cpnote{font-size:12.5px;color:#b9a98f}
+/* 2026-12-28 浮水印：右下角淡淡的著作權標示，不擋點擊 */
+#wmark{position:fixed;right:8px;bottom:6px;z-index:9999;pointer-events:none;user-select:none;font-size:11px;letter-spacing:.5px;color:#fff;opacity:.28;text-shadow:0 1px 2px #000;white-space:nowrap}
+@media(max-width:600px){#wmark{font-size:10px;right:6px;bottom:4px}}
 </style>
 <style>
 /* 霓虹燈泡風（D4）：深色夜晚賭城背景、霓虹外框、機台燈泡跑馬燈。
@@ -1085,6 +1091,7 @@ nav .dot{box-shadow:0 0 0 2px #0c0516,0 0 8px #ff7a2f}
   <div class="row"><button class="ghost" id="mNo">取消</button><button class="forgeBtn" id="mYes">確定</button></div>
 </div></div>
 
+<div id="wmark" aria-hidden="true">© 2026 WaterMoon（弦旋）</div>
 <script>
 {
 /* 運氣機器收藏館 — 00-platform.js
@@ -2342,6 +2349,7 @@ function setLang(l){try{Platform.saveNow('luck_lang',l)}catch(e){}location.reloa
     }
 })();
 
+// 運氣機器收藏館 © 2026 WaterMoon（弦旋）保留所有權利。All rights reserved.
 /* 運氣機器收藏館 — 01-data.js */
 const KEY='luckmachines_v1';
 const COIN_UPS=[
@@ -9095,7 +9103,7 @@ const FireSave=(()=>{
 /* 自動更新（2026-12-25）：自己網站版每 60 秒檢查一次有沒有新版本（version.json），
    有的話先存檔再重新整理，讓正在玩的人也馬上拿到新功能和補償。claude.ai 版由 Claude 自己負責換新版。 */
 (()=>{
-  const BUILD='20261228143359';
+  const BUILD='20261228144522';
   if(!FireSave.ok||BUILD.startsWith('__'))return;
   const check=async()=>{if(document.hidden||SAVE_LOCK||anyModal())return;
     try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=await r.json();
