@@ -1072,20 +1072,6 @@ nav .dot{box-shadow:0 0 0 2px #0c0516,0 0 8px #ff7a2f}
   <p class="svmsg" id="rcMsg"></p>
 </div></div>
 <div id="inappBar" class="hidden"><span>你現在是在 App 內建的瀏覽器裡玩，關掉後進度可能會不見。請點右上角選單，選「用瀏覽器開啟」（Chrome 或 Safari）。</span><button id="inappX" aria-label="關閉">✕</button></div>
-<div class="modal hidden" id="compModal"><div class="box">
-  <h3>🎁 進度補償</h3>
-  <p>有玩家反應進度不見，真的很抱歉！送上一份補償，感謝你幫忙測試：</p>
-  <div class="cpgift"><div><b class="num" id="cpGold">3,000,000</b><span>金幣</span></div><div><b class="num" id="cpShard">20</b><span>運氣碎片</span></div></div>
-  <p class="cpnote" id="cpNote">每個存檔可以領一次。</p>
-  <div class="row"><button class="forgeBtn" id="cpGet">領取</button></div>
-</div></div>
-<div class="modal hidden" id="comp2Modal"><div class="box">
-  <h3>🎁 進度補償（加發）</h3>
-  <p>剛剛有玩家的進度不見了，再加發一份補償給大家：</p>
-  <div class="cpgift"><div><b class="num">1,000,000</b><span>金幣</span></div><div><b class="num">10</b><span>運氣碎片</span></div></div>
-  <p class="cpnote">每個存檔可以領一次。</p>
-  <div class="row"><button class="forgeBtn" id="cp2Get">領取</button></div>
-</div></div>
 <div class="modal hidden" id="fsPick"><div class="box">
   <h3>要用哪一份進度？</h3>
   <p>雲端上的進度和這台裝置上的不一樣。請選一份留下，另一份會被換掉。</p>
@@ -9022,22 +9008,6 @@ const SaveRemind=(()=>{
   setTimeout(()=>{if(SAVE_LOCK||(Cloud.on&&Cloud.on())||(typeof FireSave!=='undefined'&&FireSave.on()))return;m.classList.remove('hidden')},2500);
 })();
 
-/* 進度補償（2026-12-25 調整）：每個存檔領一次 300 萬金幣＋20 枚運氣碎片。
-   已經領過第一版（100 萬＋10 碎片，S.comp1225）的存檔，補發差額 200 萬＋10 碎片。
-   金幣不算進「本輪累計」，所以不會讓熔爐多熔出碎片；運氣碎片照一般獲得的方式算（也算進累積碎片）。 */
-(()=>{
-  if(S.comp1225b)return;
-  const old=!!S.comp1225,G=old?2000000:3000000,H=old?10:20;
-  const m=$('compModal');
-  $('cpGold').textContent=fmtFull(G);$('cpShard').textContent=String(H);
-  if(old)$('cpNote').textContent=TR("你之前領過 100 萬金幣＋10 枚碎片，這次補發差額。");
-  const tryShow=()=>{if(S.comp1225b||SAVE_LOCK)return;if(anyModal()){setTimeout(tryShow,1000);return}m.classList.remove('hidden')};
-  $('cpGet').addEventListener('click',()=>{if(S.comp1225b)return;
-    S.comp1225b=1;S.comp1225=1;S.gold+=G;S.shards+=H;S.life+=H;
-    log(TR("領取進度補償：{0} 金幣、{1} 枚運氣碎片",fmtFull(G),H));m.classList.add('hidden');
-    try{render()}catch(e){}save();sfx&&sfx('win')});
-  setTimeout(tryShow,3000);
-})();
 
 /* 自己網站版的雲端存檔（2026-12-25）：Firebase Firestore，用「暱稱＋4 位數密碼」認存檔，不用註冊帳號。
    存檔放在 saves/<雜湊>，雜湊 = SHA-256(暱稱＋密碼)，資料庫規則只允許用完整雜湊讀寫單一存檔，不能列出別人的存檔。
@@ -9114,22 +9084,13 @@ const FireSave=(()=>{
   $('bkFs').addEventListener('click',()=>{$('bkModal').classList.add('hidden');$('btnSave').click();setTimeout(()=>$('fsNick').focus(),100)});
 })();
 
-/* 加發補償（2026-12-25 晚上）：每個存檔再領一次 100 萬金幣＋10 枚運氣碎片（跟上面那份補償分開算，等那份領完才跳）。 */
-(()=>{
-  if(S.comp1225c)return;
-  const m=$('comp2Modal');
-  const tryShow=()=>{if(S.comp1225c||SAVE_LOCK)return;if(anyModal()||!S.comp1225b){setTimeout(tryShow,1000);return}m.classList.remove('hidden')};
-  $('cp2Get').addEventListener('click',()=>{if(S.comp1225c)return;
-    S.comp1225c=1;S.gold+=1000000;S.shards+=10;S.life+=10;
-    log(TR("領取加發補償：100 萬金幣、10 枚運氣碎片"));m.classList.add('hidden');
-    try{render()}catch(e){}save();sfx&&sfx('win')});
-  setTimeout(tryShow,3500);
-})();
+
+/* 補償視窗（2026-12-25 的 300 萬＋20 碎片、加發 100 萬＋10 碎片）已在 2026-12-28 依要求取消。 */
 
 /* 自動更新（2026-12-25）：自己網站版每 60 秒檢查一次有沒有新版本（version.json），
    有的話先存檔再重新整理，讓正在玩的人也馬上拿到新功能和補償。claude.ai 版由 Claude 自己負責換新版。 */
 (()=>{
-  const BUILD='20261228141628';
+  const BUILD='20261228142459';
   if(!FireSave.ok||BUILD.startsWith('__'))return;
   const check=async()=>{if(document.hidden||SAVE_LOCK||anyModal())return;
     try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=await r.json();
