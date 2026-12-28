@@ -750,7 +750,7 @@ nav .dot{box-shadow:0 0 0 2px #0c0516,0 0 8px #ff7a2f}
 .stage.xst{aspect-ratio:1480/2368}
 .stage.dgst{aspect-ratio:1430/2288}
 .stage.xst .xmq{position:absolute;left:25.41%;top:23.65%;width:48.85%;height:8.23%;display:grid;place-items:center;color:#ffe08a;font:900 clamp(14px,6cqw,28px) "Noto Sans TC",sans-serif;text-shadow:0 0 10px rgba(255,170,40,.9),0 0 22px rgba(255,90,60,.6);pointer-events:none;letter-spacing:.1em}
-.stage.xst .sc{position:absolute;left:21.49%;top:40.75%;width:56.76%;height:32.94%;box-shadow:0 0 0 .6cqw #c8102e,0 0 0 1cqw #f2c14e,0 1.5cqw 3cqw rgba(0,0,0,.55);border-radius:2.4cqw}
+.stage.xst .sc{position:absolute;left:21.49%;top:40.75%;width:56.76%;height:43.5%;box-shadow:0 0 0 .6cqw #c8102e,0 0 0 1cqw #f2c14e,0 1.5cqw 3cqw rgba(0,0,0,.55);border-radius:2.4cqw}
 .stage.xst .scg{padding:2.2cqw;gap:1.6cqw}
 .stage.xst .scc{border-radius:1.6cqw}
 .stage.xst .scc svg{width:9cqw;height:9cqw}
@@ -9132,7 +9132,7 @@ const FireSave=(()=>{
 /* 自動更新（2026-12-25）：自己網站版每 60 秒檢查一次有沒有新版本（version.json），
    有的話先存檔再重新整理，讓正在玩的人也馬上拿到新功能和補償。claude.ai 版由 Claude 自己負責換新版。 */
 (()=>{
-  const BUILD='20261228152134';
+  const BUILD='20261228153052';
   if(!FireSave.ok||BUILD.startsWith('__'))return;
   const check=async()=>{if(document.hidden||SAVE_LOCK||anyModal())return;
     try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=await r.json();
