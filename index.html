@@ -992,7 +992,7 @@ nav .dot{box-shadow:0 0 0 2px #0c0516,0 0 8px #ff7a2f}
   <section id="forge">
     <div class="fgrid"><div>
     <h2>熔爐</h2>
-    <p>把這一輪的所有金幣與升級丟進熔爐，換成永久的運氣碎片。每枚累積獲得的運氣碎片讓全域收益 +2%。</p>
+    <p>把這一輪的所有金幣與升級丟進熔爐，換成永久的運氣碎片。每枚累積獲得的運氣碎片讓全域收益約 +2%，累積越多，新拿到的加成越少。</p>
     <div class="gain"><span>本輪累積 <b class="num" id="fRun" style="font-size:18px;color:var(--ink)">0</b></span></div>
     <div class="gain"><b class="num" id="fGain">0</b><span>枚運氣碎片可熔出</span></div>
     <p id="fNext">下一枚運氣碎片需要本輪累積 400 金幣</p>
@@ -1026,7 +1026,7 @@ nav .dot{box-shadow:0 0 0 2px #0c0516,0 0 8px #ff7a2f}
   <div class="pkhead"><h3>遊戲說明</h3><button class="pkx" id="helpX" aria-label="關閉">✕</button></div>
   <h4>兩種碎片，不一樣！</h4>
   <div class="sh">
-    <div class="shard-y"><b>運氣碎片</b><p>怎麼拿：只有「熔爐重生」會給，本輪累積金幣越多拿越多。</p><p>拿來做：熔爐技能樹、解鎖新機種、開機台位、買機器、洗星座。</p><p>額外好處：每「累積獲得」1 枚，全域收益 +2%，花掉也不會變少。</p><p>星辰重生時會歸零。</p></div>
+    <div class="shard-y"><b>運氣碎片</b><p>怎麼拿：只有「熔爐重生」會給，本輪累積金幣越多拿越多。</p><p>拿來做：熔爐技能樹、解鎖新機種、開機台位、買機器、洗星座。</p><p>額外好處：每「累積獲得」1 枚，全域收益約 +2%（累積越多，新拿到的加成越少），花掉也不會變少。</p><p>星辰重生時會歸零。</p></div>
     <div class="shard-p"><b>收藏碎片</b><p>怎麼拿：轉蛋轉到重複的收藏品、完成成就。</p><p>拿來做：轉豪華、至尊、星座轉蛋機。</p><p>熔爐重生、星辰重生都不會消失。</p></div>
   </div>
   <h4>基本循環</h4>
@@ -1813,6 +1813,9 @@ const I18N_EN={
 "轉 1 次": "Spin ×1",
 "轉 10 次": "Spin ×10",
 "轉 50 次": "Spin ×50",
+"1 次 {0} 金幣｜10 次 {1}｜50 次 {3}（每轉一次會變貴，最多漲到 {2}，熔爐重生後恢復，上限跟著重生次數和收入提高）": "1 spin {0} coins | 10 spins {1} | 50 spins {3} (each spin costs more, up to {2}; resets after a Forge rebirth, and the cap rises with rebirths and income)",
+"把這一輪的所有金幣與升級丟進熔爐，換成永久的運氣碎片。每枚累積獲得的運氣碎片讓全域收益約 +2%，累積越多，新拿到的加成越少。": "Throw this run's coins and upgrades into the forge for permanent Luck Shards. Every Luck Shard you earn in total gives about +2% global income; the more you have, the less each new one adds.",
+"額外好處：每「累積獲得」1 枚，全域收益約 +2%（累積越多，新拿到的加成越少），花掉也不會變少。": "Bonus: every 1 you \"earn in total\" gives about +2% global income (the more you have, the less each new one adds), even after you spend it.",
 "1 次 {0} 金幣｜10 次 {1}｜50 次 {3}（每轉一次會變貴，最多漲到 {2}，熔爐重生後恢復，上限跟著重生次數提高）": "1 spin {0} coins | 10 spins {1} | 50 spins {3} (each spin costs more, up to {2}; resets after a Forge rebirth, and the cap rises with every rebirth)",
 "1 次 {0} 收藏碎片｜10 次 {1}｜50 次 {2}": "1 spin {0} collection shards | 10 spins {1} | 50 spins {2}",
 "1 次 {0} 金幣｜10 次 {1} 金幣（每轉一次會變貴，最多漲到 {2}，熔爐重生後恢復）": "1 spin: {0} coins | 10 spins: {1} coins (price rises each spin up to {2}, resets on Forge Rebirth)",
@@ -2663,6 +2666,8 @@ if(S.lv){
 while(S.slots.length<NSLOT)S.slots.push(null);
 /* 2026-12-24 經濟改版：舊存檔的金幣跟本輪累計一起 ×8 */
 if(!S.eco){S.gold=(S.gold||0)*8;S.run=(S.run||0)*8;S.eco=2}
+/* 2026-12-28 碎片加成改成越後面越少：已經拿到的碎片照舊每枚 +2%（記在 lifeK，至少 100 枚），之後拿到的加成慢慢遞減 */
+if(S.lifeK==null)S.lifeK=Math.max(100,S.life||0);
 /* 每台機器記錄自己是同種的第幾台（k，從 0 起算），S.bought 是各機種永久累計買過的台數 */
 if(S.slots.some(sl=>sl&&sl.k==null)){
   S.bought={};
@@ -2683,7 +2688,8 @@ const kInt=l=>4000*Math.pow(.85,l-1);
 const kBase=l=>300+300*l;
 const stl=i=>S.starLv[i]||0;
 const starM=t=>{let m=1;STAR.forEach((x,i)=>{if(x.m===t||(Array.isArray(x.m)&&x.m.includes(t)))m*=1+(t==='all'?.2:.5)*stl(i)});return m};
-const gm=()=>(1+.02*S.life)*(1+colB('all'))*starM('all')*(S.test?10:1);
+const lifeB=()=>{const L=S.life||0,K=Math.max(100,S.lifeK||0);return L<=K?.02*L:.02*K*(1+Math.log(L/K))};
+const gm=()=>(1+lifeB())*(1+colB('all'))*starM('all')*(S.test?10:1);
 const hourIdx=()=>Math.floor(Date.now()/3600000);
 function hsh(a){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)}
 const signOf=sl=>sl.zh===hourIdx()&&sl.zo!=null?sl.zo:hsh(hourIdx()*7919+sl.id*104729+S.seed)%12;
@@ -8371,7 +8377,8 @@ function buy(sl,u){
 /* ---- blind box ---- */
 // 幸運轉蛋機：每轉一次貴 15%（再乘重生加價、收藏折扣），單次最多 BOX_CAP
 // 2026-12-25：上限跟著熔爐重生次數一直漲：1,000 萬起，每重生一次 +1,000 萬（重生 4 次 5,000 萬、10 次 1.1 億…）
-const boxCap=()=>10000000*(1+(S.resets||0));
+/* 2026-12-28 上限改成「1000萬×(重生次數+1)」和「5 分鐘自動淨收益」取大的，收入高的人抽起來也有感 */
+const boxCap=()=>Math.max(10000000*(1+(S.resets||0)),Math.ceil(300*Math.max(0,S.autoRate||0)));
 const boxCost=(b,n)=>{if(!b.gold)return b.cost*n;let t=0;for(let i=0;i<n;i++)t+=Math.min(boxCap(),Math.ceil(300*ECO*Math.pow(1.15,S.runBoxes+i)*(1+.05*(S.resets||0))*(1-colB('box'))));return t};
 const canBox=(b,n)=>b.gold?S.gold>=boxCost(b,n):S.frag>=boxCost(b,n);
 const IMG=it=>`img-col-${it.id}.webp`,ZIMG=i=>`img-zod-${i}.webp`,HIMG=h=>`img-hid-${h.id}.webp`;
@@ -8486,7 +8493,7 @@ function buildBoxes(){
 }
 function updBoxes(){
   BOXES.forEach(b=>{
-    $('bc_'+b.id).textContent=b.gold?TR("1 次 {0} 金幣｜10 次 {1}｜50 次 {3}（每轉一次會變貴，最多漲到 {2}，熔爐重生後恢復，上限跟著重生次數提高）",fmt(boxCost(b,1)),fmt(boxCost(b,10)),fmt(boxCap()),fmt(boxCost(b,50))):TR("1 次 {0} 收藏碎片｜10 次 {1}｜50 次 {2}",b.cost,b.cost*10,b.cost*50);
+    $('bc_'+b.id).textContent=b.gold?TR("1 次 {0} 金幣｜10 次 {1}｜50 次 {3}（每轉一次會變貴，最多漲到 {2}，熔爐重生後恢復，上限跟著重生次數和收入提高）",fmt(boxCost(b,1)),fmt(boxCost(b,10)),fmt(boxCap()),fmt(boxCost(b,50))):TR("1 次 {0} 收藏碎片｜10 次 {1}｜50 次 {2}",b.cost,b.cost*10,b.cost*50);
   });
   $('boxes').querySelectorAll('button').forEach(x=>{x.disabled=gBusy||!canBox(BOXES.find(b=>b.id===x.dataset.b),+x.dataset.n)});
   $('bFrag').textContent=fmt(S.frag);
@@ -8805,7 +8812,7 @@ $('btnStar').addEventListener('click',()=>{
   const g=starGain();if(g<1)return;
   ask(TR("星辰重生？"),TR("會重置金幣、運氣碎片、熔爐技能樹、機台位與所有機器，換得 {0} 顆星辰。收藏、成就、星辰與星座技能會保留。重生後可以重新選本命星座。",g),()=>{
     S.stars+=g;S.starLife+=g;S.rebirths++;
-    Object.assign(S,{gold:0,run:0,shards:0,life:0,perks:{},runBoxes:0,open:1,bought:{coin:1},slots:[{t:'coin',lv:{},k:0,id:++S.mid}].concat(Array(NSLOT-1).fill(null))});
+    Object.assign(S,{gold:0,run:0,shards:0,life:0,lifeK:100,perks:{},runBoxes:0,open:1,bought:{coin:1},slots:[{t:'coin',lv:{},k:0,id:++S.mid}].concat(Array(NSLOT-1).fill(null))});
     RT.clear();log(TR("第 {0} 次星辰重生，獲得 {1} 顆星辰",S.rebirths,g));checkAch();
     buildFloor();render();save();openSignModal();
   });
@@ -9103,7 +9110,7 @@ const FireSave=(()=>{
 /* 自動更新（2026-12-25）：自己網站版每 60 秒檢查一次有沒有新版本（version.json），
    有的話先存檔再重新整理，讓正在玩的人也馬上拿到新功能和補償。claude.ai 版由 Claude 自己負責換新版。 */
 (()=>{
-  const BUILD='20261228144522';
+  const BUILD='20261228145701';
   if(!FireSave.ok||BUILD.startsWith('__'))return;
   const check=async()=>{if(document.hidden||SAVE_LOCK||anyModal())return;
     try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=await r.json();
