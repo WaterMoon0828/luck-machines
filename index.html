@@ -446,6 +446,8 @@ html[lang=en] .tile .tz{font-size:11px}
 #reveal .box2{position:relative}
 #reveal .rvx{position:absolute;top:10px;right:12px;z-index:5;width:36px;height:36px;min-height:0;min-width:0;padding:0;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.35);color:#fff;font-size:18px;line-height:1;cursor:pointer}
 #reveal .rvx:hover{background:rgba(255,255,255,.18)}
+/* 2026-12-28 多了「轉 50 次」：三顆按鈕不換行 */
+#boxes .row{gap:6px}#boxes .row button{white-space:nowrap;padding-left:6px;padding-right:6px;font-size:14px;flex:1;min-width:0}
 </style>
 <style>
 /* ---- 紀念徽章 ---- */
@@ -1803,6 +1805,9 @@ const I18N_EN={
 "12 星座護符，每個機率相同": "12 zodiac charms, equal odds",
 "轉 1 次": "Spin ×1",
 "轉 10 次": "Spin ×10",
+"轉 50 次": "Spin ×50",
+"1 次 {0} 金幣｜10 次 {1}｜50 次 {3}（每轉一次會變貴，最多漲到 {2}，熔爐重生後恢復，上限跟著重生次數提高）": "1 spin {0} coins | 10 spins {1} | 50 spins {3} (each spin costs more, up to {2}; resets after a Forge rebirth, and the cap rises with every rebirth)",
+"1 次 {0} 收藏碎片｜10 次 {1}｜50 次 {2}": "1 spin {0} collection shards | 10 spins {1} | 50 spins {2}",
 "1 次 {0} 金幣｜10 次 {1} 金幣（每轉一次會變貴，最多漲到 {2}，熔爐重生後恢復）": "1 spin: {0} coins | 10 spins: {1} coins (price rises each spin up to {2}, resets on Forge Rebirth)",
 "1 次 {0} 金幣｜10 次 {1} 金幣（每轉一次會變貴，最多漲到 {2}，熔爐重生後恢復，上限跟著重生次數提高）": "1 spin {0} coins | 10 spins {1} coins (each spin costs more, up to {2}; resets after a Forge rebirth, and the cap rises with every rebirth)",
 "1 次 {0} 收藏碎片｜10 次 {1} 收藏碎片": "1 spin: {0} Collection Shards | 10 spins: {1} Collection Shards",
@@ -2597,9 +2602,9 @@ const setM=t=>SERIES.some(x=>x.k===t)&&seriesDone(t)?1.5:1;
 const itemDesc=it=>it.g==='forge'?TR("熔爐熔出的運氣碎片 +20%"):it.g==='offline'?TR("離線效率 30% → 60%"):it.g==='box'?TR("幸運轉蛋機金幣價格 -30%"):it.g==='zod'?TR("洗星座價格減半"):it.g==='roulz'?TR("輪盤開出 0 的機率 ×3"):it.g==='digsafe'?TR("汪財挖寶每輪第一次挖到炸彈不會結束"):it.g==='fatelong'?TR("命運之輪的效果時間 ×2"):it.g==='pushside'?TR("推幣機兩側掉落也算一半的錢"):it.g==='discslow'?TR("飛鏢偏移 -30%、自動射手多射 3 鏢"):TR("{0}收益 +{1}%",TG[it.g],Math.round(it.v*100));
 const BOXES=[
  {id:'b1',n:TR("幸運轉蛋機"),c:'#f2c14e',odds:[60,27,10,2.7,.3],gold:true},
- {id:'b2',n:TR("豪華轉蛋機"),c:'#b277ff',odds:[0,60,30,8.5,1.5],cost:10},
- {id:'b3',n:TR("至尊轉蛋機"),c:'#ff4d6a',odds:[0,0,70,25,5],cost:30},
- {id:'b4',n:TR("星座轉蛋機"),c:'#8f9bff',odds:[],cost:100,zod:true}
+ {id:'b2',n:TR("豪華轉蛋機"),c:'#b277ff',odds:[0,60,30,8.5,1.5],cost:20},  // 2026-12-28 10→20
+ {id:'b3',n:TR("至尊轉蛋機"),c:'#ff4d6a',odds:[0,0,70,25,5],cost:50},  // 2026-12-28 30→50
+ {id:'b4',n:TR("星座轉蛋機"),c:'#8f9bff',odds:[],cost:200,zod:true}  // 2026-12-28 100→200
 ];
 const ACH=[
  ['a1',TR("初次轉蛋"),TR("轉 1 顆扭蛋"),()=>S.boxes,1,5],
@@ -8369,7 +8374,7 @@ function openZod(b,n){
   const res=[];
   for(let i=0;i<n;i++){const z=Math.floor(Math.random()*12),was=zStar(z);S.zcol[z]=(S.zcol[z]||0)+1;S.boxes++;let f=0;if(was>=5){f=Math.round(20*(1+.5*stl(10)));S.frag+=f;S.fragLife+=f}res.push({z,was,now:zStar(z),f})}  // 已經 ★5 再抽到才換成收藏碎片
   $('rvTitle').textContent=`${b.n} × ${n}`;
-  $('rvItems').innerHTML=res.map((r,i)=>`<div class="itm hi" style="--tc:${ZD[r.z][2]};--d:${i*70}ms">${PIC(ZIMG(r.z),ZD[r.z][0])}<div class="nm">${TR("{0}護符",ZD[r.z][0])}</div><div class="bn">${TR("★{0}｜{1}座的機台收益 +{2}%",r.now,ZD[r.z][0],Math.round(Z_BON[r.now]*100))}</div><div class="tag2" style="color:${r.was?'#ffd84d':'#7fe0b0'}">${!r.was?'NEW!':r.f?TR("已滿星 → +{0} 收藏碎片",r.f):TR("升星！★{0} → ★{1}",r.was,r.now)}</div></div>`).join('');
+  $('rvItems').innerHTML=res.map((r,i)=>`<div class="itm hi" style="--tc:${ZD[r.z][2]};--d:${Math.min(i,20)*70}ms">${PIC(ZIMG(r.z),ZD[r.z][0])}<div class="nm">${TR("{0}護符",ZD[r.z][0])}</div><div class="bn">${TR("★{0}｜{1}座的機台收益 +{2}%",r.now,ZD[r.z][0],Math.round(Z_BON[r.now]*100))}</div><div class="tag2" style="color:${r.was?'#ffd84d':'#7fe0b0'}">${!r.was?'NEW!':r.f?TR("已滿星 → +{0} 收藏碎片",r.f):TR("升星！★{0} → ★{1}",r.was,r.now)}</div></div>`).join('');
   save();
   const nz=res.some(r=>!r.dup);
   gacha(b.id,ZD[res[0].z][2],()=>{
@@ -8411,7 +8416,7 @@ function itemHTML(it,own,i,dup){
   if(!own)return `<div class="itm no" style="--tc:${T.c}"><div class="ic">${TR("？")}</div><div class="nm">${TR("？？？")}</div><div class="bn">${T.n}</div></div>`;
   const tag=dup===undefined?'':dup?`<div class="tag2" style="color:#b9a8d8">${TR("重複 → +{0} 收藏碎片",T.dup)}</div>`:`<div class="tag2" style="color:#7fe0b0">NEW!</div>`;
   const cnt='';
-  return `<div class="itm${it.t>=3?' hi':''}"${dup===undefined?` data-v="c:${it.id}" tabindex="0"`:''} style="--tc:${T.c};animation-delay:${(i||0)*70}ms;--d:${(i||0)*70}ms">${cnt}${PIC(IMG(it),it.n)}<div class="nm">${it.n}</div><div class="bn" style="color:${T.c}">${T.n}</div><div class="bn">${itemDesc(it)}</div>${tag}</div>`;
+  return `<div class="itm${it.t>=3?' hi':''}"${dup===undefined?` data-v="c:${it.id}" tabindex="0"`:''} style="--tc:${T.c};animation-delay:${Math.min(i||0,20)*70}ms;--d:${Math.min(i||0,20)*70}ms">${cnt}${PIC(IMG(it),it.n)}<div class="nm">${it.n}</div><div class="bn" style="color:${T.c}">${T.n}</div><div class="bn">${itemDesc(it)}</div>${tag}</div>`;
 }
 function GACHA(b){
   return `<div class="gm" id="gm_${b.id}" role="img" aria-label="${b.n}"><img class="gmi" src="img-gm-${b.id}.webp" alt="" decoding="async"><div class="outcap"><img class="ocap" src="img-cap-cap0.webp" alt=""></div></div>`;
@@ -8468,12 +8473,12 @@ function buildBoxes(){
   $('boxes').innerHTML=BOXES.map(b=>`<div class="bx" style="--bc:${b.c}">${GACHA(b)}<h3>${b.n}</h3>
     <div class="odds">${b.zod?`<span>${TR("12 星座護符機率相同，重複抽到會升星（最高 ★5）")}</span>`:b.odds.map((o,i)=>o?`<span style="color:${TIERS[i].c}">${TIERS[i].n} <b>${o}%</b></span>`:'').join('')}</div>
     <p id="bc_${b.id}"></p>
-    <div class="row"><button data-b="${b.id}" data-n="1">${TR("轉 1 次")}</button><button data-b="${b.id}" data-n="10">${TR("轉 10 次")}</button></div></div>`).join('');
+    <div class="row"><button data-b="${b.id}" data-n="1">${TR("轉 1 次")}</button><button data-b="${b.id}" data-n="10">${TR("轉 10 次")}</button><button data-b="${b.id}" data-n="50">${TR("轉 50 次")}</button></div></div>`).join('');
   $('boxes').querySelectorAll('button').forEach(x=>x.addEventListener('click',()=>openBox(x.dataset.b,+x.dataset.n)));
 }
 function updBoxes(){
   BOXES.forEach(b=>{
-    $('bc_'+b.id).textContent=b.gold?TR("1 次 {0} 金幣｜10 次 {1} 金幣（每轉一次會變貴，最多漲到 {2}，熔爐重生後恢復，上限跟著重生次數提高）",fmt(boxCost(b,1)),fmt(boxCost(b,10)),fmt(boxCap())):TR("1 次 {0} 收藏碎片｜10 次 {1} 收藏碎片",b.cost,b.cost*10);
+    $('bc_'+b.id).textContent=b.gold?TR("1 次 {0} 金幣｜10 次 {1}｜50 次 {3}（每轉一次會變貴，最多漲到 {2}，熔爐重生後恢復，上限跟著重生次數提高）",fmt(boxCost(b,1)),fmt(boxCost(b,10)),fmt(boxCap()),fmt(boxCost(b,50))):TR("1 次 {0} 收藏碎片｜10 次 {1}｜50 次 {2}",b.cost,b.cost*10,b.cost*50);
   });
   $('boxes').querySelectorAll('button').forEach(x=>{x.disabled=gBusy||!canBox(BOXES.find(b=>b.id===x.dataset.b),+x.dataset.n)});
   $('bFrag').textContent=fmt(S.frag);
@@ -9090,7 +9095,7 @@ const FireSave=(()=>{
 /* 自動更新（2026-12-25）：自己網站版每 60 秒檢查一次有沒有新版本（version.json），
    有的話先存檔再重新整理，讓正在玩的人也馬上拿到新功能和補償。claude.ai 版由 Claude 自己負責換新版。 */
 (()=>{
-  const BUILD='20261228142459';
+  const BUILD='20261228143359';
   if(!FireSave.ok||BUILD.startsWith('__'))return;
   const check=async()=>{if(document.hidden||SAVE_LOCK||anyModal())return;
     try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=await r.json();
