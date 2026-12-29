@@ -669,6 +669,10 @@ footer .sp{flex:1}
 .fwEff{display:flex;justify-content:space-between;align-items:center;gap:10px;border-left:4px solid;padding:6px 10px;border-radius:6px;background:rgba(0,0,0,.25)}
 .fwEff b{font-size:17px}.fwEff span{color:#cbb8e8;font-size:13px;white-space:nowrap}
 @media(max-width:700px){.fwGrid{grid-template-columns:1fr}.fwWheel{max-width:340px;margin:0 auto;width:100%}.fwList{grid-template-columns:1fr}}
+.fwBar{height:12px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden;margin:6px auto 0;max-width:360px}
+.fwBar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#9b5cff,#ffd166);border-radius:99px}
+.fwProg{font-size:20px;color:#cbb8e8;margin-top:6px}.fwProg b{font-size:34px;color:#ffd166}
+.fwNeedTx{color:#ffe6a0!important;font-weight:700;margin:10px 0 2px}
 </style>
 <style>
 /* 霓虹燈泡風（D4）：深色夜晚賭城背景、霓虹外框、機台燈泡跑馬燈。
@@ -1450,6 +1454,11 @@ const I18N_EN={
 "開啟了命運之輪！": "Wheel of Fate opened!",
 "開啟命運之輪？": "Open the Wheel of Fate?",
 "需要持有": "Coins required",
+"累積使用 {0} 枚運氣碎片後自動開啟": "Opens automatically after you've spent {0} Luck Shards in total",
+"買技能、開機台位、買機器、洗星座都算": "Skills, machine slots, machines and sign rerolls all count",
+"已累積使用 {0} / {1} 枚": "Spent so far: {0} / {1}",
+"累積使用 {0} 枚運氣碎片，命運之輪開啟了！": "You've spent {0} Luck Shards: the Wheel of Fate is open!",
+"要累積使用滿 {0} 枚運氣碎片，才會開啟命運之輪的功能。": "You need to spend {0} Luck Shards in total before the Wheel of Fate opens.",
 "命運之輪": "Wheel of Fate",
 "全域": "Global",
 "硬幣系列": "Coin Series",
@@ -8135,11 +8144,11 @@ function drawPushCv(sl){
 
 /* 運氣機器收藏館 — machines/fate.js */
 /* ---- 命運之輪（2026-12-29 改版：獨立分頁）----
-   ・花 300 枚運氣碎片開啟分頁（之前買過「解鎖機種：命運之輪」的人直接開放）
+   ・累積使用 350 枚運氣碎片（買技能、開機台位、買機器、洗星座都算）後自動開啟；之前買過「解鎖機種：命運之輪」的人直接開放
    ・輪盤 8 格，每天換一次：每格是「某個對象 ±1%～15%」，有好有壞
    ・現實時間每 1 小時能轉 1 次；身上要有「10 分鐘收入」以上的金幣，每次扣身上金幣的 10%
    ・轉到的效果持續 15 分鐘（收藏「命運主宰之冠」×2） */
-const FW_OPEN=300,FW_CD=3600e3,FW_DUR=15*60e3,FW_N=8;
+const FW_OPEN=350,FW_CD=3600e3,FW_DUR=15*60e3,FW_N=8;
 const fw=()=>S.fw||(S.fw={});
 const fwDay=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 function fwRng(seed){let h=2166136261;for(const c of seed){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}
@@ -8172,8 +8181,10 @@ function buildFate(){
   if(!has('p_fate')){FWV=null;
     box.innerHTML=`<div class="fwLock"><div class="fwLockIc">🎡</div><h3>${TR("命運之輪")}</h3>
       <p>${TR("每天換一次格子，轉到的效果會讓收益或遊玩費用上下浮動 1%～15%，持續 15 分鐘。有好有壞，看你的運氣。")}</p>
-      <button class="forgeBtn" id="fwOpen">${TR("花 {0} 枚運氣碎片開啟",FW_OPEN)}</button><p class="fwHint" id="fwOpenHint"></p></div>`;
-    $('fwOpen').onclick=()=>{if(S.shards<FW_OPEN)return;ask(TR("開啟命運之輪？"),TR("花 {0} 枚運氣碎片開啟命運之輪分頁。",FW_OPEN),()=>{S.shards-=FW_OPEN;S.perks.p_fate=true;log(TR("開啟了命運之輪！"));save();buildFate();render()})};
+      <div class="fwProg"><b class="num" id="fwUsed">0</b><span> / ${FW_OPEN}</span></div>
+      <div class="fwBar"><i id="fwBarI"></i></div>
+      <p class="fwNeedTx">${TR("要累積使用滿 {0} 枚運氣碎片，才會開啟命運之輪的功能。",FW_OPEN)}</p>
+      <p class="fwHint">${TR("買技能、開機台位、買機器、洗星座都算")}</p></div>`;
     fwTick();return}
   const segs=fwSegs();
   box.innerHTML=`<div class="fwGrid"><div class="fwWheel"><div class="stage st3d st3d-fate" id="fwStage"></div></div>
@@ -8215,9 +8226,11 @@ function fwSpin(){
     save();fwTick();render()},anim);
 }
 function fwTick(){
+  // 累積使用滿 350 枚就自動開啟
+  if(!has('p_fate')&&(S.shUsed||0)>=FW_OPEN){S.perks.p_fate=true;log(TR("累積使用 {0} 枚運氣碎片，命運之輪開啟了！",FW_OPEN));save();if(S.tab==='fate')buildFate()}
   const tb=$('tFate');if(tb){const dot=tb.querySelector('.dot');if(dot)dot.classList.toggle('hidden',!(has('p_fate')&&fwState().ok))}
   if(S.tab!=='fate')return;
-  if(!has('p_fate')){const b=$('fwOpen'),h=$('fwOpenHint');if(b){b.disabled=S.shards<FW_OPEN;h.textContent=TR("目前有 {0} 枚運氣碎片",fmt(S.shards))}return}
+  if(!has('p_fate')){const u=Math.min(FW_OPEN,S.shUsed||0),h=$('fwUsed'),bi=$('fwBarI');if(h)h.textContent=Math.floor(u);if(bi)bi.style.width=(u/FW_OPEN*100)+'%';return}
   if(fwDay()!==FWDAY&&!FWSPIN){buildFate();return}  // 過了午夜，換新的格子
   const e=fwEff(),now=$('fwNow');
   if(now){if(e&&!FWSPIN){const x={tg:e.tg,v:e.v};now.innerHTML=`<div class="fwEff" style="border-color:${fwColor(x)}"><b style="color:${fwGood(x)?'#7ee2a0':'#ff8a9a'}">${fwName(x)}</b><span>${TR("剩下 {0}",mmss(e.until-Date.now()))}</span></div>`}
@@ -8344,7 +8357,7 @@ function reroll(sl){
   const h=hourIdx(),cur=signOf(sl);
   if(sl.zh!==h){sl.zh=h;sl.zr=0}
   let z;do{z=Math.floor(Math.random()*12)}while(z===cur);
-  S.shards-=c;sl.zo=z;sl.zr=(sl.zr||0)+1;
+  S.shards-=c;S.shUsed=(S.shUsed||0)+c;sl.zo=z;sl.zr=(sl.zr||0)+1;
   log(TR("#{0} 洗星座 → {1}座（花 {2} 枚運氣碎片）{3}",idx(sl)+1,ZD[z][0],c,z===S.sign?TR("，本命！"):''));
   if(z===S.sign)sfx('win');
   render();save();
@@ -8356,7 +8369,7 @@ function move(i,j){
 }
 function openSlot(){
   const c=slotPrice(S.open);if(S.open>=NSLOT||S.shards<c)return;
-  S.shards-=c;S.open++;log(TR("開啟機台位 #{0}",S.open));
+  S.shards-=c;S.shUsed=(S.shUsed||0)+c;S.open++;log(TR("開啟機台位 #{0}",S.open));
   buildFloor();render();save();
 }
 function openPick(i){
@@ -8373,7 +8386,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('pick').classLis
 function place(i,t){
   if(!typeOk(t))return;
   const pr=buyPrice(t);if(S.shards<pr)return;
-  S.shards-=pr;
+  S.shards-=pr;S.shUsed=(S.shUsed||0)+pr;
   const sl={t,lv:{},k:boughtN(t),id:++S.mid};S.bought[t]=sl.k+1;
   log(TR("買下{0}（同種第 {1} 台），花費 {2} 枚運氣碎片",MT[t].n,sl.k+1,fmt(pr)));
   if(t==='coin'&&has('p_auto'))sl.lv.c_auto=1;
@@ -8776,7 +8789,7 @@ function fillPerks(){
 function perkOk(p){return !p.soon&&!has(p.id)&&(!p.req||has(p.req))&&S.shards>=p.c}
 function buyPerk(p){
   if(!perkOk(p))return;
-  S.shards-=p.c;S.perks[p.id]=true;
+  S.shards-=p.c;S.shUsed=(S.shUsed||0)+p.c;S.perks[p.id]=true;
   if(p.id==='p_auto')S.slots.forEach(sl=>{if(sl&&sl.t==='coin'&&!L(sl,'c_auto'))sl.lv.c_auto=1});
   const T=Object.keys(MT).find(t=>MT[t].perk===p.id);
   if(T)log(TR("新機種解鎖：{0}，可以放到機台位上了",MT[T].n));
@@ -8906,7 +8919,7 @@ $('btnStar').addEventListener('click',()=>{
   const g=starGain();if(g<1)return;
   ask(TR("星辰重生？"),TR("會重置金幣、運氣碎片、熔爐技能樹、機台位與所有機器，換得 {0} 顆星辰。收藏、成就、星辰與星座技能會保留。重生後可以重新選本命星座。",g),()=>{
     S.stars+=g;S.starLife+=g;S.rebirths++;
-    Object.assign(S,{gold:0,run:0,shards:0,life:0,lifeK:100,perks:{},runBoxes:0,open:1,bought:{coin:1},slots:[{t:'coin',lv:{},k:0,id:++S.mid}].concat(Array(NSLOT-1).fill(null))});
+    Object.assign(S,{gold:0,run:0,shards:0,life:0,lifeK:100,shUsed:0,perks:{},runBoxes:0,open:1,bought:{coin:1},slots:[{t:'coin',lv:{},k:0,id:++S.mid}].concat(Array(NSLOT-1).fill(null))});
     RT.clear();log(TR("第 {0} 次星辰重生，獲得 {1} 顆星辰",S.rebirths,g));checkAch();
     buildFloor();render();save();openSignModal();
   });
@@ -9009,6 +9022,8 @@ $('btnSound').addEventListener('click',()=>{S.sound=!S.sound;render();save()});
 S.test=false; // 測試模式已移除；舊存檔若開著也一律關掉
 /* 2026-12-29 命運之輪改成獨立分頁：機台位上的命運之輪拿掉（之前買過命運之輪技能的人，分頁直接開放） */
 if(S.slots)S.slots=S.slots.map(x=>x&&x.t==='fate'?null:x);
+/* 累積使用的運氣碎片（命運之輪滿 350 自動開啟）：舊存檔用「累積獲得 − 目前持有」估算 */
+if(S.shUsed==null)S.shUsed=Math.max(0,(S.life||0)-(S.shards||0));
 /* 2026-12-28 展示版（只放在 Claude 頁面）：第一次打開就全部解鎖、10 個機台位放滿，方便看每台機器的介紹和功能 */
 if(window.LM_SHOWCASE&&!S.showcase){
   PERKS.forEach(p=>S.perks[p.id]=true);S.perks.p_fate=true;S.open=NSLOT;
@@ -9216,7 +9231,7 @@ const FireSave=(()=>{
 /* 自動更新（2026-12-25）：自己網站版每 60 秒檢查一次有沒有新版本（version.json），
    有的話先存檔再重新整理，讓正在玩的人也馬上拿到新功能和補償。claude.ai 版由 Claude 自己負責換新版。 */
 (()=>{
-  const BUILD='20261229100154';
+  const BUILD='20261229100744';
   if(!FireSave.ok||BUILD.startsWith('__'))return;
   const check=async()=>{if(document.hidden||SAVE_LOCK||anyModal())return;
     try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=await r.json();
