@@ -7,7 +7,7 @@
 <meta name="copyright" content="© 2026 WaterMoon（弦旋）All rights reserved.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>運氣機器收藏館</title>
-<meta name="claude:search" content="一款放置類增量網頁小遊戲的試玩原型。玩家翻硬幣、擲骰子、發撲克牌、拉拉霸、放彈珠、轉輪盤、刮刮樂、汪財挖寶、射飛盤、推幣機賺金幣，最後還有能改寫規則的命運之輪，用金幣轉扭蛋機收集五階級的幸運小物，十個機台位可以自由擺放與移動機器，購買升級與自動化，再透過熔爐轉生換取永久技能。畫面是深綠賭桌絨布配金色與紅色點綴，類似 Incredicer 這類骰子放置遊戲。">
+<meta name="claude:search" content="一款放置類增量網頁小遊戲的試玩原型。玩家翻硬幣、擲骰子、發撲克牌、拉拉霸、放彈珠、轉輪盤、刮刮樂、汪財挖寶、射飛盤、推幣機賺金幣，最後還有能改寫規則的命運之輪，用金幣轉扭蛋機收集五階級的幸運小物，十個機台位可以自由擺放與移動機器，購買升級與自動化，再透過熔爐重生換取永久技能。畫面是深綠賭桌絨布配金色與紅色點綴，類似 Incredicer 這類骰子放置遊戲。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Noto+Sans+TC:wght@400;700;900&display=swap">
 <style>
@@ -549,7 +549,7 @@ html[lang=en] .tile .tz{font-size:11px}
 .row{display:flex;gap:10px;flex-wrap:wrap}
 .row button{flex:1;border-radius:12px;padding:10px;font-weight:700}
 .ghost{background:#3a2c1e}
-/* 熔爐轉生動畫 */
+/* 熔爐重生動畫 */
 #forgeFx{position:fixed;inset:0;z-index:80;background:radial-gradient(circle at 50% 50%,rgba(60,24,10,.92),rgba(8,4,12,.96) 70%);overflow:hidden;cursor:pointer}
 #forgeFx .ffGlow{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,rgba(255,150,40,.55),transparent 55%);opacity:0;transition:opacity .3s}
 #forgeFx .ffWrap{position:absolute}
@@ -944,15 +944,15 @@ nav .dot{box-shadow:0 0 0 2px #0c0516,0 0 8px #ff7a2f}
     <div class="panel" id="stLock">
       <h2>星辰轉生</h2>
       <div class="fwLock"><div class="fwLockIc">✨</div>
-        <p>第二層轉生：用一輪的運氣碎片進度，換永久的星座技能加成。</p>
+        <p>用一輪的運氣碎片進度，換永久的星座技能加成。</p>
         <div class="fwProg"><b class="num" id="stLockN">0</b><span> / 600</span></div>
         <div class="fwBar"><i id="stLockBar"></i></div>
         <p class="fwNeedTx">要累積獲得滿 600 枚運氣碎片，才會開啟星辰轉生的功能。</p>
-        <p class="fwHint">熔爐轉生拿到的運氣碎片都算，花掉的也算在裡面</p></div>
+        <p class="fwHint">熔爐重生拿到的運氣碎片都算，花掉的也算在裡面</p></div>
     </div>
     <div class="panel">
       <h2>星辰轉生</h2>
-      <p>第二層轉生。累積獲得 600 枚運氣碎片後可以進行。會重置：金幣、運氣碎片、熔爐技能樹、機台位、機器與購買計數，可以重新選本命星座。會保留：轉蛋收藏、星座護符、收藏碎片、成就、星辰與星座技能。</p>
+      <p>累積獲得 600 枚運氣碎片後可以進行。會重置：金幣、運氣碎片、熔爐技能樹、機台位、機器與購買計數，可以重新選本命星座。會保留：轉蛋收藏、星座護符、收藏碎片、成就、星辰與星座技能。</p>
       <div class="bstats">
         <div class="stat"><small>星辰（可用）</small><b class="num" id="stNow">0</b></div>
         <div class="stat"><small>累積獲得的運氣碎片</small><b class="num" id="stLife">0</b></div>
@@ -974,7 +974,7 @@ nav .dot{box-shadow:0 0 0 2px #0c0516,0 0 8px #ff7a2f}
   <section id="boxPage">
     <div class="panel">
       <h2>轉蛋收藏</h2>
-      <p>投金幣或收藏碎片轉扭蛋，集滿幸運小物。每個收藏品都有永久加成，熔爐轉生也不會消失。轉到重複的會變成收藏碎片，可以拿去轉更高級的轉蛋機。</p>
+      <p>投金幣或收藏碎片轉扭蛋，集滿幸運小物。每個收藏品都有永久加成，熔爐重生也不會消失。轉到重複的會變成收藏碎片，可以拿去轉更高級的轉蛋機。</p>
       <div class="bstats">
         <div class="stat"><small>收藏碎片</small><b class="num" id="bFrag">0</b></div>
         <div class="stat"><small>圖鑑</small><b class="num" id="bDex">0 / 26</b></div>
@@ -1051,7 +1051,7 @@ nav .dot{box-shadow:0 0 0 2px #0c0516,0 0 8px #ff7a2f}
     <div class="gain"><span>本輪累積 <b class="num" id="fRun" style="font-size:18px;color:var(--ink)">0</b></span></div>
     <div class="gain"><b class="num" id="fGain">0</b><span>枚運氣碎片可熔出</span></div>
     <p id="fNext">下一枚運氣碎片需要本輪累積 400 金幣</p>
-    <button class="forgeBtn" id="btnForge" disabled>熔爐轉生</button>
+    <button class="forgeBtn" id="btnForge" disabled>熔爐重生</button>
     <h2 style="font-size:20px">最近記錄</h2>
     <ul class="log" id="log"></ul>
     </div><div>
@@ -1081,11 +1081,11 @@ nav .dot{box-shadow:0 0 0 2px #0c0516,0 0 8px #ff7a2f}
   <div class="pkhead"><h3>遊戲說明</h3><button class="pkx" id="helpX" aria-label="關閉">✕</button></div>
   <h4>兩種碎片，不一樣！</h4>
   <div class="sh">
-    <div class="shard-y"><b>運氣碎片</b><p>怎麼拿：只有「熔爐轉生」會給，本輪累積金幣越多拿越多。</p><p>拿來做：熔爐技能樹、解鎖新機種、開機台位、買機器、洗星座。</p><p>額外好處：每「累積獲得」1 枚，全域收益約 +2%（累積越多，新拿到的加成越少），花掉也不會變少。</p><p>星辰轉生時會歸零。</p></div>
-    <div class="shard-p"><b>收藏碎片</b><p>怎麼拿：轉蛋轉到重複的收藏品、完成成就。</p><p>拿來做：轉豪華、至尊、星座轉蛋機。</p><p>熔爐轉生、星辰轉生都不會消失。</p></div>
+    <div class="shard-y"><b>運氣碎片</b><p>怎麼拿：只有「熔爐重生」會給，本輪累積金幣越多拿越多。</p><p>拿來做：熔爐技能樹、解鎖新機種、開機台位、買機器、洗星座。</p><p>額外好處：每「累積獲得」1 枚，全域收益約 +2%（累積越多，新拿到的加成越少），花掉也不會變少。</p><p>星辰轉生時會歸零。</p></div>
+    <div class="shard-p"><b>收藏碎片</b><p>怎麼拿：轉蛋轉到重複的收藏品、完成成就。</p><p>拿來做：轉豪華、至尊、星座轉蛋機。</p><p>熔爐重生、星辰轉生都不會消失。</p></div>
   </div>
   <h4>基本循環</h4>
-  <ul><li>機器賺金幣 → 金幣買機器升級。</li><li>本輪金幣夠多 → 熔爐轉生換運氣碎片 → 變強後再來一輪。</li><li>累積夠多運氣碎片後 → 星辰轉生，換星辰點星座技能。</li></ul>
+  <ul><li>機器賺金幣 → 金幣買機器升級。</li><li>本輪金幣夠多 → 熔爐重生換運氣碎片 → 變強後再來一輪。</li><li>累積夠多運氣碎片後 → 星辰轉生，換星辰點星座技能。</li></ul>
   <h4>機台位與連動</h4>
   <ul><li>10 個機台位排成 2 排 × 5 格，上下左右相鄰的機器會連動。</li><li>同一種機器每多買一台，購買價和升級價都 ×3，而且永久累計。</li><li>移動機器不會讓升級歸零；更換機器會。</li></ul>
   <h4>星座</h4>
@@ -1184,7 +1184,7 @@ const I18N_EN={
 "金邊硬幣": "Gold-Rim Coins",
 "所有硬幣機收益 ×2": "All Coin Machines earn ×2",
 "自動起手": "Head Start",
-"新放上或轉生後的硬幣機，自動翻幣手直接 1 級": "New or reset Coin Machines start with Auto Flipper Lv 1",
+"新放上或重生後的硬幣機，自動翻幣手直接 1 級": "New or reset Coin Machines start with Auto Flipper Lv 1",
 "灌鉛硬幣": "Loaded Coins",
 "所有硬幣機正面機率 +5%": "All Coin Machines +5% heads chance",
 "灌鉛骰": "Loaded Dice",
@@ -1469,9 +1469,9 @@ const I18N_EN={
 "已累積使用 {0} / {1} 枚": "Spent so far: {0} / {1}",
 "累積使用 {0} 枚運氣碎片，命運之輪開啟了！": "You've spent {0} Luck Shards: the Wheel of Fate is open!",
 "要累積使用滿 {0} 枚運氣碎片，才會開啟命運之輪的功能。": "You need to spend {0} Luck Shards in total before the Wheel of Fate opens.",
-"第二層轉生：用一輪的運氣碎片進度，換永久的星座技能加成。": "The second-layer rebirth: trade a whole run of Luck Shard progress for permanent zodiac skill bonuses.",
+"用一輪的運氣碎片進度，換永久的星座技能加成。": "Trade a whole run of Luck Shard progress for permanent zodiac skill bonuses.",
 "要累積獲得滿 600 枚運氣碎片，才會開啟星辰轉生的功能。": "You need to earn 600 Luck Shards in total before Star Rebirth opens.",
-"熔爐轉生拿到的運氣碎片都算，花掉的也算在裡面": "Every Luck Shard from Forge rebirths counts, including ones you've spent",
+"熔爐重生拿到的運氣碎片都算，花掉的也算在裡面": "Every Luck Shard from Forge rebirths counts, including ones you've spent",
 "命運之輪": "Wheel of Fate",
 "全域": "Global",
 "硬幣系列": "Coin Series",
@@ -1712,7 +1712,7 @@ const I18N_EN={
 "圖鑑完成": "Collection Complete",
 "165 個幸運小物全部到手": "Collect all 165 lucky charms",
 "熔爐常客": "Forge Regular",
-"熔爐轉生 10 次": "Forge Rebirth 10 times",
+"熔爐重生 10 次": "Forge Rebirth 10 times",
 "星座收藏家": "Zodiac Collector",
 "集滿 12 星座護符": "Collect all 12 zodiac charms",
 "星辰初現": "First Starlight",
@@ -1805,7 +1805,7 @@ const I18N_EN={
 "空機台位": "Empty Slot",
 "用運氣碎片買一台機器放上去。同種機器每多買一台，購買價和升級價都 ×3。": "Buy a machine with Luck Shards to place here. Each extra machine of the same type costs ×3 to buy and upgrade.",
 "未開啟的機台位": "Locked Slot",
-"用運氣碎片開啟，永久保留，熔爐轉生也不會消失。目前開放 {0} / {1} 格。": "Unlock with Luck Shards. Permanent, even through Forge Rebirths. Open now: {0} / {1}.",
+"用運氣碎片開啟，永久保留，熔爐重生也不會消失。目前開放 {0} / {1} 格。": "Unlock with Luck Shards. Permanent, even through Forge Rebirths. Open now: {0} / {1}.",
 "花 {0} 枚運氣碎片開啟": "Unlock for {0} Luck Shards",
 "，本命！": ", your birth sign!",
 "#{0} 洗星座 → {1}座（花 {2} 枚運氣碎片）{3}": "#{0} rerolled sign → {1} ({2} Luck Shards){3}",
@@ -1900,13 +1900,13 @@ const I18N_EN={
 "轉 1 次": "Spin ×1",
 "轉 10 次": "Spin ×10",
 "轉 50 次": "Spin ×50",
-"1 次 {0} 金幣｜10 次 {1}｜50 次 {3}（每轉一次會變貴，最多漲到 {2}，熔爐轉生後恢復，上限跟著轉生次數和收入提高）": "1 spin {0} coins | 10 spins {1} | 50 spins {3} (each spin costs more, up to {2}; resets after a Forge rebirth, and the cap rises with rebirths and income)",
+"1 次 {0} 金幣｜10 次 {1}｜50 次 {3}（每轉一次會變貴，最多漲到 {2}，熔爐重生後恢復，上限跟著重生次數和收入提高）": "1 spin {0} coins | 10 spins {1} | 50 spins {3} (each spin costs more, up to {2}; resets after a Forge rebirth, and the cap rises with rebirths and income)",
 "把這一輪的所有金幣與升級丟進熔爐，換成永久的運氣碎片。每枚累積獲得的運氣碎片讓全域收益約 +2%，累積越多，新拿到的加成越少。": "Throw this run's coins and upgrades into the forge for permanent Luck Shards. Every Luck Shard you earn in total gives about +2% global income; the more you have, the less each new one adds.",
 "額外好處：每「累積獲得」1 枚，全域收益約 +2%（累積越多，新拿到的加成越少），花掉也不會變少。": "Bonus: every 1 you \"earn in total\" gives about +2% global income (the more you have, the less each new one adds), even after you spend it.",
-"1 次 {0} 金幣｜10 次 {1}｜50 次 {3}（每轉一次會變貴，最多漲到 {2}，熔爐轉生後恢復，上限跟著轉生次數提高）": "1 spin {0} coins | 10 spins {1} | 50 spins {3} (each spin costs more, up to {2}; resets after a Forge rebirth, and the cap rises with every rebirth)",
+"1 次 {0} 金幣｜10 次 {1}｜50 次 {3}（每轉一次會變貴，最多漲到 {2}，熔爐重生後恢復，上限跟著轉生次數提高）": "1 spin {0} coins | 10 spins {1} | 50 spins {3} (each spin costs more, up to {2}; resets after a Forge rebirth, and the cap rises with every rebirth)",
 "1 次 {0} 收藏碎片｜10 次 {1}｜50 次 {2}": "1 spin {0} collection shards | 10 spins {1} | 50 spins {2}",
-"1 次 {0} 金幣｜10 次 {1} 金幣（每轉一次會變貴，最多漲到 {2}，熔爐轉生後恢復）": "1 spin: {0} coins | 10 spins: {1} coins (price rises each spin up to {2}, resets on Forge Rebirth)",
-"1 次 {0} 金幣｜10 次 {1} 金幣（每轉一次會變貴，最多漲到 {2}，熔爐轉生後恢復，上限跟著轉生次數提高）": "1 spin {0} coins | 10 spins {1} coins (each spin costs more, up to {2}; resets after a Forge rebirth, and the cap rises with every rebirth)",
+"1 次 {0} 金幣｜10 次 {1} 金幣（每轉一次會變貴，最多漲到 {2}，熔爐重生後恢復）": "1 spin: {0} coins | 10 spins: {1} coins (price rises each spin up to {2}, resets on Forge Rebirth)",
+"1 次 {0} 金幣｜10 次 {1} 金幣（每轉一次會變貴，最多漲到 {2}，熔爐重生後恢復，上限跟著轉生次數提高）": "1 spin {0} coins | 10 spins {1} coins (each spin costs more, up to {2}; resets after a Forge rebirth, and the cap rises with every rebirth)",
 "1 次 {0} 收藏碎片｜10 次 {1} 收藏碎片": "1 spin: {0} Collection Shards | 10 spins: {1} Collection Shards",
 "已集滿：{0}機收益 ×1.5": "Complete: {0} Machine income ×1.5",
 "集滿後{0}機收益 ×1.5": "Complete set: {0} Machine income ×1.5",
@@ -1950,9 +1950,9 @@ const I18N_EN={
 " 枚運氣碎片": " Luck Shards",
 "收下": "Collect",
 "確定": "OK",
-"熔爐轉生？": "Forge Rebirth?",
+"熔爐重生？": "Forge Rebirth?",
 "金幣與每一台機器的升級會歸零，換得 {0} 枚運氣碎片。機台位、機器擺放、技能樹、收藏都會保留。": "Coins and every machine's upgrades reset, in exchange for {0} Luck Shards. Slots, machine placement, skill tree and collection are kept.",
-"第 {0} 次轉生，熔出 {1} 枚運氣碎片": "Rebirth #{0}: forged {1} Luck Shards",
+"第 {0} 次重生，熔出 {1} 枚運氣碎片": "Rebirth #{0}: forged {1} Luck Shards",
 "<b>{0}座</b><small>{1}</small>": "<b>{0}</b><small>{1}</small>",
 "本命星座：{0}座": "Birth sign: {0}",
 "<b>{0}座</b>": "<b>{0}</b>",
@@ -1967,7 +1967,7 @@ const I18N_EN={
 "星辰轉生？": "Star Rebirth?",
 "會重置金幣、運氣碎片、熔爐技能樹、機台位與所有機器，換得 {0} 顆星辰。收藏、成就、星辰與星座技能會保留。轉生後可以重新選本命星座。": "Resets coins, Luck Shards, the forge skill tree, slots and all machines, in exchange for {0} stars. Collection, achievements, stars and zodiac skills are kept. You can pick a new birth sign afterwards.",
 "第 {0} 次星辰轉生，獲得 {1} 顆星辰": "Star Rebirth #{0}: gained {1} stars",
-"<b>運氣碎片</b><br>熔爐轉生才拿得到。用來點技能樹、解鎖新機種、開機台位、買機器、洗星座。累積越多，全域收益越高。": "<b>Luck Shards</b><br>Only from Forge Rebirths. Spend them on the skill tree, new machine types, slots, machines and sign rerolls. The more you earn in total, the higher your global income.",
+"<b>運氣碎片</b><br>熔爐重生才拿得到。用來點技能樹、解鎖新機種、開機台位、買機器、洗星座。累積越多，全域收益越高。": "<b>Luck Shards</b><br>Only from Forge Rebirths. Spend them on the skill tree, new machine types, slots, machines and sign rerolls. The more you earn in total, the higher your global income.",
 "<b>收藏碎片</b><br>轉蛋轉到重複的或完成成就才拿得到。只用來轉比較高級的轉蛋機。": "<b>Collection Shards</b><br>Only from gacha duplicates and achievements. Used only for the higher-tier gacha machines.",
 "歡迎來到運氣機器收藏館！": "Welcome to the Luck Machine Collection!",
 "這裡的每一台機器都靠運氣賺錢。先從最簡單的翻硬幣開始吧！": "Every machine here earns money on luck. Let's start with the simplest: flipping a coin!",
@@ -1979,8 +1979,8 @@ const I18N_EN={
 "先搞懂兩種碎片": "Two Kinds of Shards",
 "遊戲裡有兩種碎片，名字很像，但完全不一樣：": "There are two kinds of shards. The names are similar, but they're completely different:",
 "右上角顯示的是<b>運氣碎片</b>；收藏碎片在「轉蛋收藏」頁。": "The top-right counter shows <b>Luck Shards</b>; Collection Shards are on the \"Gacha\" tab.",
-"第一次熔爐轉生": "Your First Forge Rebirth",
-"這一輪累積到 3,200 金幣後，到「熔爐與技能樹」按「熔爐轉生」。": "Once this run reaches 3,200 coins, go to \"Forge & Skills\" and press \"Forge Rebirth\".",
+"第一次熔爐重生": "Your First Forge Rebirth",
+"這一輪累積到 3,200 金幣後，到「熔爐與技能樹」按「熔爐重生」。": "Once this run reaches 3,200 coins, go to \"Forge & Skills\" and press \"Forge Rebirth\".",
 "金幣和機器升級會歸零，換成<b>運氣碎片</b>，下一輪會變得更強。": "Coins and machine upgrades reset and turn into <b>Luck Shards</b>, making your next run stronger.",
 "用運氣碎片解鎖新機種": "Unlock a Machine with Luck Shards",
 "在技能樹點「解鎖機種：擲骰子機」，花 1 枚運氣碎片。": "In the skill tree, pick \"Unlock: Dice Machine\" for 1 Luck Shard.",
@@ -2148,13 +2148,13 @@ const I18N_EN={
 "配置圖": "Layout Map",
 "上下左右相鄰的機台會連動，金色連線代表目前有連動技能生效。點格子跳到那台機器；按「交換位置」再點兩格可以交換。": "Adjacent machines (up, down, left, right) link; gold lines show active link skills. Tap a tile to jump to that machine; press \"Swap\" then tap two tiles to swap them.",
 "星辰轉生": "Star Rebirth",
-"第二層轉生。累積獲得 600 枚運氣碎片後可以進行。會重置：金幣、運氣碎片、熔爐技能樹、機台位、機器與購買計數，可以重新選本命星座。會保留：轉蛋收藏、星座護符、收藏碎片、成就、星辰與星座技能。": "The second rebirth layer. Available after earning 600 Luck Shards in total. Resets: coins, Luck Shards, forge skill tree, slots, machines and purchase counts; you can pick a new birth sign. Keeps: gacha collection, zodiac charms, Collection Shards, achievements, stars and zodiac skills.",
+"累積獲得 600 枚運氣碎片後可以進行。會重置：金幣、運氣碎片、熔爐技能樹、機台位、機器與購買計數，可以重新選本命星座。會保留：轉蛋收藏、星座護符、收藏碎片、成就、星辰與星座技能。": "Available after earning 600 Luck Shards in total. Resets: coins, Luck Shards, forge skill tree, slots, machines and purchase counts; you can pick a new birth sign. Keeps: gacha collection, zodiac charms, Collection Shards, achievements, stars and zodiac skills.",
 "星辰（可用）": "Stars (available)",
 "累積獲得的運氣碎片": "Luck Shards earned in total",
 "這次可得星辰": "Stars from this rebirth",
 "星座技能": "Zodiac Skills",
 "12 個星座各一條，每條 3 級，用星辰升級，永久保留。": "One track per sign, 3 levels each, upgraded with stars, permanent.",
-"投金幣或收藏碎片轉扭蛋，集滿幸運小物。每個收藏品都有永久加成，熔爐轉生也不會消失。轉到重複的會變成收藏碎片，可以拿去轉更高級的轉蛋機。": "Spend coins or Collection Shards on capsules to collect lucky charms. Each collectible gives a permanent bonus that survives Forge Rebirths. Duplicates become Collection Shards for the higher-tier gacha machines.",
+"投金幣或收藏碎片轉扭蛋，集滿幸運小物。每個收藏品都有永久加成，熔爐重生也不會消失。轉到重複的會變成收藏碎片，可以拿去轉更高級的轉蛋機。": "Spend coins or Collection Shards on capsules to collect lucky charms. Each collectible gives a permanent bonus that survives Forge Rebirths. Duplicates become Collection Shards for the higher-tier gacha machines.",
 "收藏碎片": "Collection Shards",
 "圖鑑": "Collection",
 "收藏品右上角的「累積 X 張」是抽到的張數。重複抽到會換成收藏碎片，加成不會因為張數變多而增加。": "\"X owned\" on an item is how many copies you have. Duplicates turn into Collection Shards; more copies do not increase the bonus.",
@@ -2176,7 +2176,7 @@ const I18N_EN={
 "本輪累積": "This run",
 "枚運氣碎片可熔出": "Luck Shards to forge",
 "下一枚運氣碎片需要本輪累積 400 金幣": "Next Luck Shard needs 400 coins this run",
-"熔爐轉生": "Forge Rebirth",
+"熔爐重生": "Forge Rebirth",
 "最近記錄": "Recent log",
 "技能樹": "Skill Tree",
 "測試模式：收益 ×10": "Test mode: income ×10",
@@ -2246,16 +2246,16 @@ const I18N_EN={
 "機器頭上的星座每小時整點重抽一次，跟你本命星座一樣的機器收益 ×2。本命星座只有在星辰轉生時才能更換。": "Each machine's sign rerolls every hour on the hour; machines matching your birth sign earn ×2. You can only change your birth sign on a Star Rebirth.",
 "跳過教學": "Skip Tutorial",
 "兩種碎片，不一樣！": "Two Kinds of Shards!",
-"怎麼拿：只有「熔爐轉生」會給，本輪累積金幣越多拿越多。": "How to get: only from \"Forge Rebirth\". The more coins this run, the more you get.",
+"怎麼拿：只有「熔爐重生」會給，本輪累積金幣越多拿越多。": "How to get: only from \"Forge Rebirth\". The more coins this run, the more you get.",
 "拿來做：熔爐技能樹、解鎖新機種、開機台位、買機器、洗星座。": "Used for: forge skill tree, new machine types, slots, machines, sign rerolls.",
 "額外好處：每「累積獲得」1 枚，全域收益 +2%，花掉也不會變少。": "Bonus: every 1 you \"earn in total\" gives +2% global income, even after you spend it.",
 "星辰轉生時會歸零。": "Reset on Star Rebirth.",
 "怎麼拿：轉蛋轉到重複的收藏品、完成成就。": "How to get: gacha duplicates and achievements.",
 "拿來做：轉豪華、至尊、星座轉蛋機。": "Used for: Deluxe, Supreme and Zodiac gacha machines.",
-"熔爐轉生、星辰轉生都不會消失。": "Kept through Forge and Star Rebirths.",
+"熔爐重生、星辰轉生都不會消失。": "Kept through Forge and Star Rebirths.",
 "基本循環": "Core Loop",
 "機器賺金幣 → 金幣買機器升級。": "Machines earn coins → coins buy machine upgrades.",
-"本輪金幣夠多 → 熔爐轉生換運氣碎片 → 變強後再來一輪。": "Enough coins this run → Forge Rebirth for Luck Shards → come back stronger.",
+"本輪金幣夠多 → 熔爐重生換運氣碎片 → 變強後再來一輪。": "Enough coins this run → Forge Rebirth for Luck Shards → come back stronger.",
 "累積夠多運氣碎片後 → 星辰轉生，換星辰點星座技能。": "Enough Luck Shards in total → Star Rebirth for stars to spend on zodiac skills.",
 "機台位與連動": "Slots & Links",
 "10 個機台位排成 2 排 × 5 格，上下左右相鄰的機器會連動。": "10 slots in 2 rows × 5 columns; adjacent machines (up, down, left, right) link.",
@@ -2266,7 +2266,7 @@ const I18N_EN={
 "可以花運氣碎片洗星座，每洗一次價格翻倍，整點後重置。": "Spend Luck Shards to reroll a sign. The price doubles each time and resets on the hour.",
 "知道了": "Got it",
 "取消": "Cancel",
-"一款放置類增量網頁小遊戲的試玩原型。玩家翻硬幣、擲骰子、發撲克牌、拉拉霸、放彈珠、轉輪盤、刮刮樂、汪財挖寶、射飛盤、推幣機賺金幣，最後還有能改寫規則的命運之輪，用金幣轉扭蛋機收集五階級的幸運小物，十個機台位可以自由擺放與移動機器，購買升級與自動化，再透過熔爐轉生換取永久技能。畫面是深綠賭桌絨布配金色與紅色點綴，類似 Incredicer 這類骰子放置遊戲。": "Demo prototype of an incremental idle web game. Flip coins, roll dice, deal poker, pull slots, drop plinko balls, spin roulette, scratch cards, dig with a treasure dog, shoot discs and feed a coin pusher to earn coins, then finish with the rule-bending Wheel of Fate. Spend coins on gacha machines to collect lucky charms in five tiers, place and move machines freely across ten slots, buy upgrades and automation, and Forge Rebirth for permanent skills. Green casino felt with gold and red accents, in the spirit of dice idle games like Incredicer.",
+"一款放置類增量網頁小遊戲的試玩原型。玩家翻硬幣、擲骰子、發撲克牌、拉拉霸、放彈珠、轉輪盤、刮刮樂、汪財挖寶、射飛盤、推幣機賺金幣，最後還有能改寫規則的命運之輪，用金幣轉扭蛋機收集五階級的幸運小物，十個機台位可以自由擺放與移動機器，購買升級與自動化，再透過熔爐重生換取永久技能。畫面是深綠賭桌絨布配金色與紅色點綴，類似 Incredicer 這類骰子放置遊戲。": "Demo prototype of an incremental idle web game. Flip coins, roll dice, deal poker, pull slots, drop plinko balls, spin roulette, scratch cards, dig with a treasure dog, shoot discs and feed a coin pusher to earn coins, then finish with the rule-bending Wheel of Fate. Spend coins on gacha machines to collect lucky charms in five tiers, place and move machines freely across ten slots, buy upgrades and automation, and Forge Rebirth for permanent skills. Green casino felt with gold and red accents, in the spirit of dice idle games like Incredicer.",
 "新手教學": "Tutorial",
 "關閉": "Close",
 "試玩原型 v0.25｜自由配置機台｜數值尚未平衡": "Demo prototype v0.25 | Free machine layout | Balance in progress",
@@ -2459,7 +2459,7 @@ const DICE_UPS=[
 const PERKS=[
   {id:'p_dice',n:TR("解鎖機種：擲骰子機"),d:TR("可以把擲骰子機放到機台位上"),c:1},
   {id:'p_coin2',n:TR("金邊硬幣"),d:TR("所有硬幣機收益 ×2"),c:2},
-  {id:'p_auto',n:TR("自動起手"),d:TR("新放上或轉生後的硬幣機，自動翻幣手直接 1 級"),c:2},
+  {id:'p_auto',n:TR("自動起手"),d:TR("新放上或重生後的硬幣機，自動翻幣手直接 1 級"),c:2},
   {id:'p_luck',n:TR("灌鉛硬幣"),d:TR("所有硬幣機正面機率 +5%"),c:3},
   {id:'p_lead',n:TR("灌鉛骰"),d:TR("所有骰子最小點數 +1"),c:3,req:'p_dice'},
   {id:'p_six',n:TR("連動：六六大順"),d:TR("每骰出一個 6，相鄰的硬幣機免費翻一次"),c:4,req:'p_dice'},
@@ -2715,7 +2715,7 @@ const ACH=[
  ['a9',TR("天選之人"),TR("從幸運轉蛋機轉出神話"),()=>S.lucky?1:0,1,30],
  ['a10',TR("碎片富翁"),TR("累積獲得 100 收藏碎片"),()=>S.fragLife,100,10],
  ['a11',TR("圖鑑完成"),TR("165 個幸運小物全部到手"),()=>ITEMS.filter(i=>S.col[i.id]).length,165,0],
- ['a12',TR("熔爐常客"),TR("熔爐轉生 10 次"),()=>S.resets,10,15],
+ ['a12',TR("熔爐常客"),TR("熔爐重生 10 次"),()=>S.resets,10,15],
  ['a13',TR("星座收藏家"),TR("集滿 12 星座護符"),()=>ZD.filter((z,i)=>S.zcol[i]).length,12,50],
  ['a14',TR("星辰初現"),TR("完成第一次星辰轉生"),()=>S.rebirths,1,30],
  ['a16',TR("隱藏收藏家"),TR("集滿 14 個隱藏收藏"),()=>HIDDEN.filter(h=>S.hid&&S.hid[h.id]).length,14,100],
@@ -8336,7 +8336,7 @@ function buildFloor(){
     }else if(i<S.open){
       h+=`<section class="machine empty" data-i="${i}"><div class="mhead"><h2><span class="no">#${i+1}</span>${TR("空機台位")}</h2></div><p class="hint">${TR("用運氣碎片買一台機器放上去。同種機器每多買一台，購買價和升級價都 ×3。")}</p><div class="picks">${pickList(i)}</div></section>`;
     }else if(i===S.open){
-      h+=`<section class="machine lockslot" data-i="${i}"><div class="mhead"><h2><span class="no">#${i+1}</span>${TR("未開啟的機台位")}</h2></div><p class="hint">${TR("用運氣碎片開啟，永久保留，熔爐轉生也不會消失。目前開放 {0} / {1} 格。",S.open,NSLOT)}</p><button class="act" data-a="open">${TR("花 {0} 枚運氣碎片開啟",slotPrice(i))}</button></section>`;
+      h+=`<section class="machine lockslot" data-i="${i}"><div class="mhead"><h2><span class="no">#${i+1}</span>${TR("未開啟的機台位")}</h2></div><p class="hint">${TR("用運氣碎片開啟，永久保留，熔爐重生也不會消失。目前開放 {0} / {1} 格。",S.open,NSLOT)}</p><button class="act" data-a="open">${TR("花 {0} 枚運氣碎片開啟",slotPrice(i))}</button></section>`;
     }
   }
   ringRO.disconnect();floor.innerHTML=h;
@@ -8495,9 +8495,9 @@ function buy(sl,u){
 
 /* 運氣機器收藏館 — 12-gacha.js */
 /* ---- blind box ---- */
-// 幸運轉蛋機：每轉一次貴 15%（再乘轉生加價、收藏折扣），單次最多 BOX_CAP
-// 2026-12-25：上限跟著熔爐轉生次數一直漲：1,000 萬起，每轉生一次 +1,000 萬（轉生 4 次 5,000 萬、10 次 1.1 億…）
-/* 2026-12-28 上限改成「1000萬×(轉生次數+1)」和「5 分鐘自動淨收益」取大的，收入高的人抽起來也有感 */
+// 幸運轉蛋機：每轉一次貴 15%（再乘重生加價、收藏折扣），單次最多 BOX_CAP
+// 2026-12-25：上限跟著熔爐重生次數一直漲：1,000 萬起，每重生一次 +1,000 萬（重生 4 次 5,000 萬、10 次 1.1 億…）
+/* 2026-12-28 上限改成「1000萬×(重生次數+1)」和「5 分鐘自動淨收益」取大的，收入高的人抽起來也有感 */
 const boxCap=()=>Math.max(10000000*(1+(S.resets||0)),Math.ceil(300*Math.max(0,S.autoRate||0)));
 const boxCost=(b,n)=>{if(!b.gold)return b.cost*n;let t=0;for(let i=0;i<n;i++)t+=Math.min(boxCap(),Math.ceil(300*ECO*Math.pow(1.15,S.runBoxes+i)*(1+.05*(S.resets||0))*(1-colB('box'))));return t};
 const canBox=(b,n)=>b.gold?S.gold>=boxCost(b,n):S.frag>=boxCost(b,n);
@@ -8613,7 +8613,7 @@ function buildBoxes(){
 }
 function updBoxes(){
   BOXES.forEach(b=>{
-    $('bc_'+b.id).textContent=b.gold?TR("1 次 {0} 金幣｜10 次 {1}｜50 次 {3}（每轉一次會變貴，最多漲到 {2}，熔爐轉生後恢復，上限跟著轉生次數和收入提高）",fmt(boxCost(b,1)),fmt(boxCost(b,10)),fmt(boxCap()),fmt(boxCost(b,50))):TR("1 次 {0} 收藏碎片｜10 次 {1}｜50 次 {2}",b.cost,b.cost*10,b.cost*50);
+    $('bc_'+b.id).textContent=b.gold?TR("1 次 {0} 金幣｜10 次 {1}｜50 次 {3}（每轉一次會變貴，最多漲到 {2}，熔爐重生後恢復，上限跟著重生次數和收入提高）",fmt(boxCost(b,1)),fmt(boxCost(b,10)),fmt(boxCap()),fmt(boxCost(b,50))):TR("1 次 {0} 收藏碎片｜10 次 {1}｜50 次 {2}",b.cost,b.cost*10,b.cost*50);
   });
   $('boxes').querySelectorAll('button').forEach(x=>{x.disabled=gBusy||!canBox(BOXES.find(b=>b.id===x.dataset.b),+x.dataset.n)});
   $('bFrag').textContent=fmt(S.frag);
@@ -8821,7 +8821,7 @@ function updPerks(){
 }
 
 /* 運氣機器收藏館 — 14a-forge-fx.js
-   熔爐轉生動畫：金幣飛進熔爐 → 熔爐越來越燙、膨脹 → 爆炸 → 噴出運氣碎片 → 碎片飛進右上角的計數。
+   熔爐重生動畫：金幣飛進熔爐 → 熔爐越來越燙、膨脹 → 爆炸 → 噴出運氣碎片 → 碎片飛進右上角的計數。
    點畫面任何地方可以直接跳過。 */
 const COIN_SVG='<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="#f2c14e" stroke="#a87b19" stroke-width="3"/><circle cx="20" cy="20" r="12" fill="#ffd95e" stroke="#c9961f" stroke-width="1.5"/><text x="20" y="26" text-anchor="middle" font-size="16" font-weight="900" fill="#8a5a08" font-family="Arial,sans-serif">$</text><path d="M9 14a12 12 0 0 1 8-7" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/></svg>';
 function forgeFx(gain,apply){
@@ -8894,13 +8894,13 @@ for(const x in PAGES)$(PAGES[x][1]).addEventListener('click',()=>tab(x));
 $('mNo').addEventListener('click',()=>$('modal').classList.add('hidden'));
 $('btnForge').addEventListener('click',()=>{
   const g=gainFor(S.run);if(g<1)return;
-  ask(TR("熔爐轉生？"),TR("金幣與每一台機器的升級會歸零，換得 {0} 枚運氣碎片。機台位、機器擺放、技能樹、收藏都會保留。",g),()=>forgeFx(g,()=>{
+  ask(TR("熔爐重生？"),TR("金幣與每一台機器的升級會歸零，換得 {0} 枚運氣碎片。機台位、機器擺放、技能樹、收藏都會保留。",g),()=>forgeFx(g,()=>{
     S.shards+=g;S.life+=g;S.resets++;
     S.gold=0;S.run=0;S.runBoxes=0;
     S.slots.forEach(sl=>{if(!sl)return;sl.lv={};sl.earn=0;if(sl.t==='coin'&&has('p_auto'))sl.lv.c_auto=1;const r=rt(sl);r.streak=0;r.buf=[];r.balls=[];r.last=''});
-    log(TR("第 {0} 次轉生，熔出 {1} 枚運氣碎片",S.resets,g));checkAch();
+    log(TR("第 {0} 次重生，熔出 {1} 枚運氣碎片",S.resets,g));checkAch();
     buildFloor();render();save();
-    if(typeof SaveRemind!=='undefined')SaveRemind.soon();  // 熔爐轉生後提醒備份
+    if(typeof SaveRemind!=='undefined')SaveRemind.soon();  // 熔爐重生後提醒備份
   }));
 });
 
@@ -8944,13 +8944,13 @@ $('btnStar').addEventListener('click',()=>{
 /* 運氣機器收藏館 — 16-tutorial.js */
 /* ---- tutorial ---- */
 const firstOf=t=>S.slots.findIndex((x,i)=>x&&i<S.open&&x.t===t);
-const SHARD_HTML=`<div class="sh"><div class="shard-y">${TR("<b>運氣碎片</b><br>熔爐轉生才拿得到。用來點技能樹、解鎖新機種、開機台位、買機器、洗星座。累積越多，全域收益越高。")}</div><div class="shard-p">${TR("<b>收藏碎片</b><br>轉蛋轉到重複的或完成成就才拿得到。只用來轉比較高級的轉蛋機。")}</div></div>`;
+const SHARD_HTML=`<div class="sh"><div class="shard-y">${TR("<b>運氣碎片</b><br>熔爐重生才拿得到。用來點技能樹、解鎖新機種、開機台位、買機器、洗星座。累積越多，全域收益越高。")}</div><div class="shard-p">${TR("<b>收藏碎片</b><br>轉蛋轉到重複的或完成成就才拿得到。只用來轉比較高級的轉蛋機。")}</div></div>`;
 const TUT=[
  {t:TR("歡迎來到運氣機器收藏館！"),b:`<p>${TR("這裡的每一台機器都靠運氣賺錢。先從最簡單的翻硬幣開始吧！")}</p><p>${TR("按下面亮起來的「翻硬幣」按鈕，或直接點硬幣。")}</p>`,tab:'mach',sel:()=>`#floor section[data-i="${Math.max(0,firstOf('coin'))}"] [data-a="go"]`,ok:()=>S.run>=10*ECO},
  {t:TR("買第一個升級"),b:`<p>${TR("賺到的金幣可以買機器下面的升級。先買「硬幣面額」，正面一次就能拿更多錢。")}</p>`,tab:'mach',sel:()=>`#floor section[data-i="${Math.max(0,firstOf('coin'))}"] [data-u="c_val"]`,ok:()=>S.slots.some(x=>x&&x.t==='coin'&&L(x,'c_val')>=1)},
  {t:TR("讓機器自己動"),b:`<p>${TR("買「自動翻幣手」，硬幣機就會自己翻，你不在的時候也會賺。")}</p>`,tab:'mach',sel:()=>`#floor section[data-i="${Math.max(0,firstOf('coin'))}"] [data-u="c_auto"]`,ok:()=>S.slots.some(x=>x&&x.t==='coin'&&L(x,'c_auto')>=1)},
  {t:TR("先搞懂兩種碎片"),b:`<p>${TR("遊戲裡有兩種碎片，名字很像，但完全不一樣：")}</p>`+SHARD_HTML+`<p>${TR("右上角顯示的是<b>運氣碎片</b>；收藏碎片在「轉蛋收藏」頁。")}</p>`,info:true},
- {t:TR("第一次熔爐轉生"),b:`<p>${TR("這一輪累積到 3,200 金幣後，到「熔爐與技能樹」按「熔爐轉生」。")}</p><p>${TR("金幣和機器升級會歸零，換成<b>運氣碎片</b>，下一輪會變得更強。")}</p>`,tab:'forge',sel:()=>S.run>=400*ECO?'#btnForge':'#fRun',ok:()=>S.resets>=1},
+ {t:TR("第一次熔爐重生"),b:`<p>${TR("這一輪累積到 3,200 金幣後，到「熔爐與技能樹」按「熔爐重生」。")}</p><p>${TR("金幣和機器升級會歸零，換成<b>運氣碎片</b>，下一輪會變得更強。")}</p>`,tab:'forge',sel:()=>S.run>=400*ECO?'#btnForge':'#fRun',ok:()=>S.resets>=1},
  {t:TR("用運氣碎片解鎖新機種"),b:`<p>${TR("在技能樹點「解鎖機種：擲骰子機」，花 1 枚運氣碎片。")}</p>`,tab:'forge',ptab:'dice',sel:()=>'[data-id="p_dice"]',ok:()=>has('p_dice'),gift:3},
  {t:TR("開第二個機台位"),b:`<p>${TR("送你 3 枚運氣碎片當教學獎勵！")}</p><p>${TR("回到「運氣機器」，在配置圖下方按「開啟」第二個機台位，一樣用運氣碎片。")}</p>`,tab:'mach',sel:()=>'[data-a="open"]',ok:()=>S.open>=2},
  {t:TR("買一台擲骰子機"),b:`<p>${TR("在空的機台位選「擲骰子機」買下來。機器也是用運氣碎片買的。")}</p>`,tab:'mach',sel:()=>'.pk[data-t="dice"]',ok:()=>firstOf('dice')>=0},
@@ -9133,7 +9133,7 @@ const Cloud=(()=>{
 
 /* 自動提醒（2026-12-25）：怕測試者忘記備份
    1. 在 LINE／Facebook／Instagram 內建瀏覽器打開 → 上方提示改用瀏覽器開啟（這類瀏覽器關掉常會清掉進度）
-   2. 每玩約 20 分鐘、每次熔爐轉生後 → 跳出備份提醒，一鍵複製存檔碼（雲端存檔已開啟時不提醒）
+   2. 每玩約 20 分鐘、每次熔爐重生後 → 跳出備份提醒，一鍵複製存檔碼（雲端存檔已開啟時不提醒）
    3. 打開時這台裝置沒有存檔 → 先問「之前玩過嗎？」可以直接貼存檔碼接回進度 */
 const copyText=async(t)=>{t.focus();t.select();t.setSelectionRange(0,t.value.length);
   try{await navigator.clipboard.writeText(t.value);return true}catch(e){try{return document.execCommand('copy')}catch(e2){return false}}};
@@ -9247,7 +9247,7 @@ const FireSave=(()=>{
 /* 自動更新（2026-12-25）：自己網站版每 60 秒檢查一次有沒有新版本（version.json），
    有的話先存檔再重新整理，讓正在玩的人也馬上拿到新功能和補償。claude.ai 版由 Claude 自己負責換新版。 */
 (()=>{
-  const BUILD='20261229105742';
+  const BUILD='20261229120048';
   if(!FireSave.ok||BUILD.startsWith('__'))return;
   const check=async()=>{if(document.hidden||SAVE_LOCK||anyModal())return;
     try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=await r.json();
