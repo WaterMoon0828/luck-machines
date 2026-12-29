@@ -673,6 +673,7 @@ footer .sp{flex:1}
 .fwBar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#9b5cff,#ffd166);border-radius:99px}
 .fwProg{font-size:20px;color:#cbb8e8;margin-top:6px}.fwProg b{font-size:34px;color:#ffd166}
 .fwNeedTx{color:#ffe6a0!important;font-weight:700;margin:10px 0 2px}
+.fwLockIc{margin-bottom:12px}
 </style>
 <style>
 /* 霓虹燈泡風（D4）：深色夜晚賭城背景、霓虹外框、機台燈泡跑馬燈。
@@ -940,6 +941,15 @@ nav .dot{box-shadow:0 0 0 2px #0c0516,0 0 8px #ff7a2f}
 
 <main id="pStar" class="hidden">
   <section style="grid-column:1/-1;display:grid;gap:20px">
+    <div class="panel" id="stLock">
+      <h2>星辰轉生</h2>
+      <div class="fwLock"><div class="fwLockIc">✨</div>
+        <p>第二層轉生：用一輪的運氣碎片進度，換永久的星座技能加成。</p>
+        <div class="fwProg"><b class="num" id="stLockN">0</b><span> / 600</span></div>
+        <div class="fwBar"><i id="stLockBar"></i></div>
+        <p class="fwNeedTx">要累積獲得滿 600 枚運氣碎片，才會開啟星辰轉生的功能。</p>
+        <p class="fwHint">熔爐轉生拿到的運氣碎片都算，花掉的也算在裡面</p></div>
+    </div>
     <div class="panel">
       <h2>星辰轉生</h2>
       <p>第二層轉生。累積獲得 600 枚運氣碎片後可以進行。會重置：金幣、運氣碎片、熔爐技能樹、機台位、機器與購買計數，可以重新選本命星座。會保留：轉蛋收藏、星座護符、收藏碎片、成就、星辰與星座技能。</p>
@@ -1459,6 +1469,9 @@ const I18N_EN={
 "已累積使用 {0} / {1} 枚": "Spent so far: {0} / {1}",
 "累積使用 {0} 枚運氣碎片，命運之輪開啟了！": "You've spent {0} Luck Shards: the Wheel of Fate is open!",
 "要累積使用滿 {0} 枚運氣碎片，才會開啟命運之輪的功能。": "You need to spend {0} Luck Shards in total before the Wheel of Fate opens.",
+"第二層轉生：用一輪的運氣碎片進度，換永久的星座技能加成。": "The second-layer rebirth: trade a whole run of Luck Shard progress for permanent zodiac skill bonuses.",
+"要累積獲得滿 600 枚運氣碎片，才會開啟星辰轉生的功能。": "You need to earn 600 Luck Shards in total before Star Rebirth opens.",
+"熔爐轉生拿到的運氣碎片都算，花掉的也算在裡面": "Every Luck Shard from Forge rebirths counts, including ones you've spent",
 "命運之輪": "Wheel of Fate",
 "全域": "Global",
 "硬幣系列": "Coin Series",
@@ -8905,6 +8918,9 @@ function buildStars(){
   $('stree').querySelectorAll('.sn').forEach(b=>b.addEventListener('click',()=>{const i=+b.dataset.s,l=stl(i);if(l>=STAR_MAX||S.stars<starCost(l))return;S.stars-=starCost(l);S.starLv[i]=l+1;log(TR("{0}座技能升到 {1} 級",ZD[i][0],l+1));buildFloor();render();save()}));
 }
 function updStars(){
+  // 還沒達到門檻、也沒轉生過：只顯示累積進度
+  {const lk=!S.rebirths&&S.life<STAR_REQ,box=$('stLock');if(box){box.classList.toggle('hidden',!lk);[...box.parentNode.children].forEach(x=>{if(x!==box)x.classList.toggle('hidden',lk)});
+    if(lk){$('stLockN').textContent=fmt(Math.floor(S.life));$('stLockBar').style.width=Math.min(100,S.life/STAR_REQ*100)+'%'}}}
   $('stNow').textContent=fmt(S.stars);$('stLife').textContent=fmt(S.life);
   const g=starGain();$('stGain').textContent=g;
   $('stNext').textContent=S.life<STAR_REQ?TR("還需要累積 {0} 枚運氣碎片才能星辰轉生。",fmt(STAR_REQ-S.life)):TR("下一顆星辰需要累積 {0} 枚運氣碎片。",fmt(50*Math.pow(g+1,2)));
@@ -8985,7 +9001,7 @@ function render(){
   $('btnForge').disabled=g<1;
   $('tDot').classList.toggle('hidden',!(g>=1||PERKS.some(perkOk)));
   updBoxes();updSkins();updStars();
-  $('tStar').classList.toggle('hidden',!window.LM_SHOWCASE&&S.life<STAR_REQ*.25&&!S.rebirths);  // 展示版一律顯示
+  $('tStar').classList.remove('hidden');  // 2026-12-29 星辰分頁一律顯示，還沒達標時顯示累積進度
   $('bDot').classList.toggle('hidden',!BOXES.slice(1).some(b=>canBox(b,1)));
   updPerks();
 }
@@ -9231,7 +9247,7 @@ const FireSave=(()=>{
 /* 自動更新（2026-12-25）：自己網站版每 60 秒檢查一次有沒有新版本（version.json），
    有的話先存檔再重新整理，讓正在玩的人也馬上拿到新功能和補償。claude.ai 版由 Claude 自己負責換新版。 */
 (()=>{
-  const BUILD='20261229105556';
+  const BUILD='20261229105742';
   if(!FireSave.ok||BUILD.startsWith('__'))return;
   const check=async()=>{if(document.hidden||SAVE_LOCK||anyModal())return;
     try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=await r.json();
