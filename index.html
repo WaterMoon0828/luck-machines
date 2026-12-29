@@ -647,6 +647,28 @@ footer .sp{flex:1}
 #fWallet b{font-size:17px;color:#ffd166}
 #fWallet .fwRow+.fwRow b{color:#7fe3ff}
 @media(max-width:600px){#fWallet{padding:6px 9px 6px 18px;min-width:90px}#fWallet b{font-size:14px}}
+/* 2026-12-29 命運之輪分頁 */
+#tFate{position:relative}
+.fwLock{text-align:center;max-width:520px;margin:10px auto;padding:20px}
+.fwLockIc{font-size:56px;line-height:1}
+.fwLock p{color:#cbb8e8;line-height:1.6}
+.fwHint{color:#a898bd;font-size:13px;margin:6px 0 0;text-align:center}
+.fwGrid{display:grid;grid-template-columns:minmax(260px,380px) 1fr;gap:18px;align-items:start}
+.fwWheel .stage{position:relative;width:100%;border-radius:14px;overflow:hidden;background:#111}
+.fwSide{display:flex;flex-direction:column;gap:12px}
+.fwCard{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:12px 14px}
+.fwCard h3{margin:0 0 8px;font-size:16px}.fwCard h3 small{font-size:12px;color:#a898bd;font-weight:400;margin-left:6px}
+.fwRule{font-size:13px;color:#cbb8e8;margin:0 0 8px;line-height:1.5}
+.fwRow{display:flex;justify-content:space-between;align-items:baseline;margin:4px 0}
+.fwRow span{color:#cbb8e8;font-size:13px}.fwRow b{color:#ffd166;font-size:16px}
+.fwCard .forgeBtn{width:100%;margin-top:8px}
+.fwList{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px}
+.fwSeg{display:flex;align-items:center;gap:8px;font-size:14px}
+.fwSeg i{width:12px;height:12px;border-radius:3px;flex:none}
+.fwSeg span{flex:1;color:#e9dcff}.fwSeg b{font-variant-numeric:tabular-nums}
+.fwEff{display:flex;justify-content:space-between;align-items:center;gap:10px;border-left:4px solid;padding:6px 10px;border-radius:6px;background:rgba(0,0,0,.25)}
+.fwEff b{font-size:17px}.fwEff span{color:#cbb8e8;font-size:13px;white-space:nowrap}
+@media(max-width:700px){.fwGrid{grid-template-columns:1fr}.fwWheel{max-width:340px;margin:0 auto;width:100%}.fwList{grid-template-columns:1fr}}
 </style>
 <style>
 /* 霓虹燈泡風（D4）：深色夜晚賭城背景、霓虹外框、機台燈泡跑馬燈。
@@ -899,6 +921,7 @@ nav .dot{box-shadow:0 0 0 2px #0c0516,0 0 8px #ff7a2f}
   <button role="tab" id="tStar" aria-selected="false">星辰</button>
   <button role="tab" id="tZod" aria-selected="false">星座護符</button>
   <button role="tab" id="tForge" aria-selected="false">熔爐與技能樹<span class="dot hidden" id="tDot"></span></button>
+  <button role="tab" id="tFate" aria-selected="false">命運之輪<span class="dot hidden"></span></button>
   <button role="tab" id="tAch" aria-selected="false">成就</button>
 </div></nav>
 
@@ -987,6 +1010,14 @@ nav .dot{box-shadow:0 0 0 2px #0c0516,0 0 8px #ff7a2f}
       <h2>星座護符</h2>
       <p id="zsum"></p>
       <div class="signs" id="zdex"></div>
+    </div>
+  </section>
+</main>
+<main id="pFate" class="hidden">
+  <section class="subPage">
+    <div class="panel">
+      <h2>命運之輪</h2>
+      <div id="fateBox"></div>
     </div>
   </section>
 </main>
@@ -1396,6 +1427,29 @@ const I18N_EN={
 "杯子裡掉出來的代幣也會再經過下方的釘子，兩側小杯掉出來的還有機會再掉進中間的大獎杯。": "Coins released from a cup fall through the lower pegs too; coins from the side cups can still land in the Jackpot cup.",
 "射飛鏢": "Darts",
 "推幣機": "Coin Pusher",
+"{0}收益": "{0} income",
+"下次可以轉：{0} 後": "Next spin in {0}",
+"今天的格子": "Today's segments",
+"全部": "All",
+"剩下 {0}": "{0} left",
+"命運之輪累計轉 8 次": "Spin the Wheel of Fate 8 times in total",
+"命運之輪：{0}，持續 {1} 分鐘": "Wheel of Fate: {0} for {1} min",
+"所有收益": "All income",
+"每 1 小時能轉 1 次。身上要有 10 分鐘收入以上的金幣，每次轉扣身上金幣的 10%。": "You can spin once per hour. You need at least 10 minutes of income in coins, and each spin costs 10% of your coins.",
+"每天 0 點換一次": "Changes daily at midnight",
+"每天換一次格子，轉到的效果會讓收益或遊玩費用上下浮動 1%～15%，持續 15 分鐘。有好有壞，看你的運氣。": "The segments change every day. The result raises or lowers income or play costs by 1%–15% for 15 minutes. Some are good, some are bad: it's all luck.",
+"目前效果": "Current effect",
+"目前有 {0} 枚運氣碎片": "You have {0} Luck Shards",
+"目前沒有效果": "No active effect",
+"花 {0} 枚運氣碎片開啟命運之輪分頁。": "Spend {0} Luck Shards to open the Wheel of Fate tab.",
+"費用": "Cost",
+"轉動中…": "Spinning…",
+"這次花費": "This spin costs",
+"遊玩費用": "Play cost",
+"金幣不夠：要有 {0} 以上（10 分鐘收入）": "Not enough coins: need {0} or more (10 minutes of income)",
+"開啟了命運之輪！": "Wheel of Fate opened!",
+"開啟命運之輪？": "Open the Wheel of Fate?",
+"需要持有": "Coins required",
 "命運之輪": "Wheel of Fate",
 "全域": "Global",
 "硬幣系列": "Coin Series",
@@ -2414,7 +2468,6 @@ const PERKS=[
   {id:'p_push',n:TR("解鎖機種：推幣機"),d:TR("可以把推幣機放到機台位上"),c:90,req:'p_disc'},
   {id:'p_pgold',n:TR("連動：金幣落袋"),d:TR("推幣機推落金幣，相鄰的硬幣機免費翻一次"),c:95,req:'p_push'},
   {id:'p_rain',n:TR("連動：彈珠降幣"),d:TR("彈珠掉進 ×20 以上的格子，相鄰的推幣機掉下 10 枚硬幣"),c:100,req:'p_push'},
-  {id:'p_fate',n:TR("解鎖機種：命運之輪"),d:TR("最終機種：轉出規則改寫，讓相鄰機器暫時變得很誇張"),c:110,req:'p_push'}
 ];
 const LINKS=[
   {p:'p_six',a:'dice',b:'coin',n:TR("骰出 6 → 翻硬幣")},
@@ -2432,8 +2485,7 @@ const LINKS=[
   {p:'p_fetch',a:'disc',b:'dig',n:TR("50 分以上 → 挖一輪")},
   {p:'p_lucky7',a:'roul',b:'disc',n:TR("單押 7 中 → 射一輪")},
   {p:'p_pgold',a:'push',b:'coin',n:TR("推落金幣 → 翻硬幣")},
-  {p:'p_rain',a:'plink',b:'push',n:TR("×20 以上 → 掉 10 枚")},
-  {p:'p_fate',a:'fate',b:'*',n:TR("命運效果")}
+  {p:'p_rain',a:'plink',b:'push',n:TR("×20 以上 → 掉 10 枚")}
 ];
 const SLOT_COST=[0,1,3,6,12,25,50,100,200,400];
 const ZD=[[TR("牡羊"),'3/21–4/19','#ff6b5b'],[TR("金牛"),'4/20–5/20','#7fcf6a'],[TR("雙子"),'5/21–6/20','#ffd84d'],[TR("巨蟹"),'6/21–7/22','#8fd3ff'],[TR("獅子"),'7/23–8/22','#ffa53d'],[TR("處女"),'8/23–9/22','#c7b2ff'],[TR("天秤"),'9/23–10/22','#ff9ccf'],[TR("天蠍"),'10/23–11/21','#d14b7a'],[TR("射手"),'11/22–12/21','#9b7bff'],[TR("摩羯"),'12/22–1/19','#a3a8b5'],[TR("水瓶"),'1/20–2/18','#4fd6d0'],[TR("雙魚"),'2/19–3/20','#6f9bff']];
@@ -2611,7 +2663,7 @@ const HIDDEN=[
  {id:'h6',n:TR("本命滿堂"),g:'all',v:.1,d:TR("同時有 5 台機器是本命星座"),f:()=>!!S.got5own},
  {id:'h7',n:TR("十全十美"),g:'all',v:.1,d:TR("10 個機台位全部放滿機器"),f:()=>S.open>=10&&S.slots.every(x=>x)},
  {id:'h8',n:TR("星辰旅人"),g:'all',v:.15,d:TR("完成 3 次星辰重生"),f:()=>S.rebirths>=3},
- {id:'h14',n:TR("命運大滿貫"),g:'all',v:.1,d:TR("命運之輪轉出全部 8 種效果"),f:()=>Object.keys(S.fateSeen||{}).length>=8,p:()=>`${Object.keys(S.fateSeen||{}).length} / 8`},
+ {id:'h14',n:TR("命運大滿貫"),g:'all',v:.1,d:TR("命運之輪累計轉 8 次"),f:()=>((S.fw&&S.fw.spins)||0)>=8,p:()=>`${Math.min(8,(S.fw&&S.fw.spins)||0)} / 8`},
  {id:'h13',n:TR("代幣雪崩"),g:'push',v:.3,d:TR("推幣機 1 秒內推落 10 枚以上"),f:()=>!!S.gotAval},
  {id:'h11',n:TR("挖寶專家"),g:'dig',v:.3,d:TR("汪財挖寶一輪挖出全部寶物、沒碰到炸彈"),f:()=>!!S.gotDigAll},
  {id:'h12',n:TR("神射手"),g:'disc',v:.3,d:TR("射飛鏢一輪拿到 200 分"),f:()=>!!S.gotSharp},
@@ -2713,8 +2765,12 @@ const zBon=z=>Z_BON[zStar(z)];
 const zAll=()=>ZD.every((z,i)=>zStar(i)>=3);
 const ownMul=()=>(zAll()?3:2)+.5*stl(11);
 const zm=sl=>{const z=signOf(sl);let m=1;if(z===S.sign)m*=ownMul();m*=1+zBon(z);return m};
-const fateOn=(sl,k)=>{const r=RT.get(sl);return !!(r&&r.fate&&r.fate.k===k&&r.fate.until>performance.now())};
-const tm=sl=>zm(sl)*starM(sl.t)*setM(sl.t)*((RT.has(sl)&&RT.get(sl).buff>performance.now())?2:1)*(fateOn(sl,'gold')?3:1);
+const fateOn=()=>false; // 舊的命運之輪機台效果已取消（2026-12-29 改成獨立分頁）
+/* 命運之輪分頁的效果：每格是 ±1%~15% 的百分比，持續 15 分鐘（用現實時間，重新整理也還在） */
+const fwEff=()=>{const e=S.fw&&S.fw.eff;return e&&e.until>Date.now()?e:null};
+const fwM=sl=>{const e=fwEff();return e&&(e.tg==='all'||e.tg===sl.t)?1+e.v/100:1};
+const fwC=()=>{const e=fwEff();return e&&e.tg==='cost'?1+e.v/100:1};
+const tm=sl=>zm(sl)*starM(sl.t)*setM(sl.t)*((RT.has(sl)&&RT.get(sl).buff>performance.now())?2:1)*fwM(sl);
 const rerollPrice=sl=>Math.max(1,Math.ceil(Math.pow(2,sl.zh===hourIdx()?(sl.zr||0):0)*(1-colB('zod'))));
 const luck=sl=>Math.min(.85,.5+(has('p_luck')?.05:0));  // 「偏心打磨」升級已移除，正面機率只剩技能加成
 const sCap=sl=>3+L(sl,'c_streak');
@@ -2766,7 +2822,7 @@ function diceEV(n,m,pair){const key=n+'_'+m+'_'+pair;if(_dEV[key])return _dEV[ke
 
 // 挖寶「挖掘耐力」各等級實測的平均獎金倍數（洞越多越難再挖到東西，所以不是直線）
 const DIG_F=[1,1.23,1.4,1.52,1.57,1.68,1.76,1.76,1.76];
-function playMul(sl){let k=gm()*tm(sl)*(1+colB(sl.t));
+function playMul(sl){let k=gm()*tm(sl)/fwM(sl)*(1+colB(sl.t));  // 命運之輪的收益加成不算進遊玩費用，才有實際效果
   switch(sl.t){
     case'dice':k*=diceEV(1+L(sl,'d_cnt'),minFace(sl),has('p_pair'))/3.5;break;
     case'card':k*=(1+.25*L(sl,'k_mult'))*(has('p_kx2')?2:1);break;
@@ -2795,7 +2851,7 @@ const HEAT_LINE=Math.round((HEAT_CAP-1)/HEAT_FULL*100);
 function heatPct(sl){return Math.min(100,Math.round(heatLv(sl)/HEAT_FULL*100))}
 function heatAdd(sl){if(!HEAT_BASE[sl.t])return;const r=rt(sl);r.heat=heatLv(sl)+1;r.heatT=performance.now()}
 // 命運之輪不直接產錢：費用約等於目前 20 秒的總收入（最少 1,600）
-function playCost(sl,noHeat){if(sl.t==='coin')return 0;if(sl.t==='fate'){const r=rateBuf.reduce((a,x)=>a+x[1],0)/10;return Math.max(1600,Math.round(Math.max(0,r)*20))}const c0=PLAY_C0[sl.t];if(!c0)return 0;return Math.round(c0*playBase(sl)/PB0[sl.t]()*playMul(sl)*(noHeat?1:heatM(sl)))}
+function playCost(sl,noHeat){if(sl.t==='coin')return 0;const c0=PLAY_C0[sl.t];if(!c0)return 0;return Math.round(c0*playBase(sl)/PB0[sl.t]()*playMul(sl)*fwC()*(noHeat?1:heatM(sl)))}
 let _nmT=0;
 function pay(sl,free){if(free||sl.t==='coin')return true;const c=playCost(sl);
   if(S.gold<c){const r=rt(sl);if(r.el&&!AUTO&&performance.now()-_nmT>800){_nmT=performance.now();pop(r.el.stage,TR("金幣不足，需要 {0}",fmt(c)),false)}return false}
@@ -7177,9 +7233,6 @@ const ODDS={
     return `<p>${TR("自動射手每一鏢落在鏢靶上的機率（飛鏢平均落在整個鏢靶上，機率就是各區面積的比例）：")}</p>`+oddsTbl(TR("區域"),rows)+
       `<p>${TR("每個數字（1～20）落到的機率都一樣，各 1/20。自動射手每輪射 {0} 鏢，平均每鏢 {1} 分。",n,ev.toFixed(1))}</p>`+
       `<p>${TR("自己射的時候，飛鏢會以瞄準點為中心隨機偏移，大約 86% 的飛鏢會落在虛線圈裡；瞄得越準，越容易射中想要的區域。")}</p>`},
-  fate(sl){const lw=L(sl,'w_luck'),ws=FATE.map(f=>f.k==='gold'||f.k==='again'?1+.5*lw:1),tot=ws.reduce((a,b)=>a+b,0);
-    return `<p>${TR("轉到每一格的機率：")}</p>`+oddsTbl(TR("格子"),FATE.map((f,i)=>oddsRow(f.n,ws[i]/tot,f.d)).join(''))+
-      (lw?`<p>${TR("「好運格子」升級讓黃金時刻和再轉一次的份量各變成 {0} 倍。",+(1+.5*lw).toFixed(1))}</p>`:'')},
   push(sl){const gp=.05+.03*L(sl,'u_gold'),sp=(1-gp)*.015,nP=1-gp-sp,gw=gutW(L(sl,'u_wide')),side=colB('pushside');
     const rows=oddsRow(TR("一般代幣"),nP,TR("×1"))+oddsRow(LANG==='en'?'Gold coin':'金幣',gp,TR("×10"))+oddsRow(TR("星星幣"),sp,TR("推落時再掉 8 枚"));
     return `<p>${TR("每投一枚代幣，是哪一種幣的機率：")}</p>`+oddsTbl(TR("代幣種類"),rows)+
@@ -8081,68 +8134,100 @@ function drawPushCv(sl){
 }
 
 /* 運氣機器收藏館 — machines/fate.js */
-/* ---- wheel of fate ---- */
-const FATE=[
- {k:'six',n:TR("豹子之日"),s:TR("豹子"),c:'#e03445',d:TR("骰子全部擲出 6")},
- {k:'heads',n:TR("正面人生"),s:TR("正面"),c:'#f2c14e',d:TR("硬幣只會正面")},
- {k:'edge',n:TR("邊緣命運"),s:TR("邊緣"),c:'#18a89a',d:TR("彈珠只掉最邊緣")},
- {k:'line',n:TR("必中拉霸"),s:TR("必中"),c:'#8a3fe0',d:TR("拉霸每轉必中中間連線")},
- {k:'royal',n:TR("皇家牌運"),s:TR("牌運"),c:'#2f6fd6',d:TR("撲克至少兩對")},
- {k:'zero',n:TR("零號降臨"),s:TR("零號"),c:'#1f9d55',d:TR("輪盤必開 0")},
- {k:'gold',n:TR("黃金時刻"),s:TR("黃金"),c:'#d4af37',d:TR("所有收益 ×3")},
- {k:'again',n:TR("再轉一次"),s:TR("再轉"),c:'#ff7a2f',d:TR("立刻免費再轉一次")}
-];
-const FATE_UPS=[
-  {id:'w_dur',n:TR("延長命運"),base:400000,g:3,max:10,d:l=>TR("效果時間 {0} → {1} 秒",15+3*l,18+3*l)},
-  {id:'w_luck',n:TR("好運格子"),base:600000,g:3,max:5,d:l=>TR("黃金時刻和再轉一次更容易出現")},
-  {id:'w_range',n:TR("命運擴散"),base:3000000,g:10,max:2,d:l=>l===0?TR("效果也會影響斜角的機器"):TR("效果影響場上所有機器")},
-  {id:'w_auto',n:TR("自動轉輪"),base:300000,g:2,max:15,d:l=>l?TR("間隔 {0} → {1} 秒",(wInt(l)/1000).toFixed(1),(wInt(l+1)/1000).toFixed(1)):TR("每 25 秒自動轉一次")}
-];
-const wInt=l=>25000*Math.pow(.88,l-1);
-function fateSVG(){
-  const n=FATE.length,seg=360/n;let h='';
-  FATE.forEach((f,i)=>{const a0=(i*seg-seg/2-90)*Math.PI/180,a1=((i+1)*seg-seg/2-90)*Math.PI/180,R=78,x0=80+R*Math.cos(a0),y0=80+R*Math.sin(a0),x1=80+R*Math.cos(a1),y1=80+R*Math.sin(a1),am=(i*seg-90)*Math.PI/180,tx=80+52*Math.cos(am),ty=80+52*Math.sin(am);
-    h+=`<path d="M80 80L${x0.toFixed(2)} ${y0.toFixed(2)}A${R} ${R} 0 0 1 ${x1.toFixed(2)} ${y1.toFixed(2)}Z" fill="${f.c}" stroke="#fff4d6" stroke-width="1.5"/><text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" fill="#fff" font-size="12" font-weight="900" text-anchor="middle" dominant-baseline="central" transform="rotate(${(i*seg).toFixed(1)} ${tx.toFixed(1)} ${ty.toFixed(1)})" style="paint-order:stroke" stroke="rgba(0,0,0,.35)" stroke-width="2">${f.s}</text>`});
-  return `<div class="rw"><svg viewBox="0 0 160 160" class="wh fw"><circle cx="80" cy="80" r="80" fill="#3b2566"/>${h}<circle cx="80" cy="80" r="18" fill="#fff4d6" stroke="#9b5cff" stroke-width="3"/></svg><div class="rres" style="font-size:16px"></div><div class="rptr"></div></div>`;
+/* ---- 命運之輪（2026-12-29 改版：獨立分頁）----
+   ・花 300 枚運氣碎片開啟分頁（之前買過「解鎖機種：命運之輪」的人直接開放）
+   ・輪盤 8 格，每天換一次：每格是「某個對象 ±1%～15%」，有好有壞
+   ・現實時間每 1 小時能轉 1 次；身上要有「10 分鐘收入」以上的金幣，每次扣身上金幣的 10%
+   ・轉到的效果持續 15 分鐘（收藏「命運主宰之冠」×2） */
+const FW_OPEN=300,FW_CD=3600e3,FW_DUR=15*60e3,FW_N=8;
+const fw=()=>S.fw||(S.fw={});
+const fwDay=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+function fwRng(seed){let h=2166136261;for(const c of seed){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}
+  return()=>{h=(h+0x6D2B79F5)|0;let t=h;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
+const fwGood=x=>x.tg==='cost'?x.v<0:x.v>0;  // 遊玩費用變少才是好事
+// 今天的 8 格（同一天固定，隔天重抽；只會出現已經解鎖的機種）
+function fwSegs(){
+  const f=fw(),day=fwDay();if(f.day===day&&Array.isArray(f.segs)&&f.segs.length===FW_N)return f.segs;
+  const r=fwRng('fw|'+day),types=Object.keys(MT).filter(t=>t==='coin'||has(MT[t].perk));
+  const pool=[['all',3],['cost',2],...types.map(t=>[t,1])],tot=pool.reduce((a,x)=>a+x[1],0);
+  let segs,guard=0;
+  do{segs=[];for(let i=0;i<FW_N;i++){let q=r()*tot,j=0;for(;j<pool.length-1;j++){q-=pool[j][1];if(q<0)break}
+      segs.push({tg:pool[j][0],v:(1+Math.floor(r()*15))*(r()<.5?-1:1)})}
+  }while((!segs.some(fwGood)||!segs.some(x=>!fwGood(x)))&&++guard<50);
+  f.day=day;f.segs=segs;return segs;
 }
-function drawFate(sl){
-  const e=rt(sl).el;const me=e.root.querySelector('.mearn');if(me)me.style.display='none';
-  const v=m3d(sl,'fate',{segs:FATE,title:TR("命運之輪"),onTick:()=>{if(S.sound)tone(760+Math.random()*80,.03,'triangle',AUTO?.012:.04)}});
-  if(v){e.wh=null;e.rres=null;if(!rt(sl).spinning)v.setRot(rt(sl).rot||0)}else{e.stage.innerHTML=fateSVG();e.stage.classList.add('rst');e.wh=e.stage.querySelector('.wh');e.rres=e.stage.querySelector('.rres');
-  const r=rt(sl);if(r.rot)e.wh.style.transform=`rotate(${r.rot}deg)`;}
-  e.extra.innerHTML='<div class="pay">'+FATE.map(f=>`<span><b style="color:${f.c}">${f.n}</b> ${f.d}</span>`).join('')+`<span>${TR("效果會套用在相鄰的機器上，這台本身不賺錢")}</span></div>`;
+const fwTgName=tg=>tg==='all'?TR("所有收益"):tg==='cost'?TR("遊玩費用"):TR("{0}收益",TG[tg]);
+const fwTgShort=tg=>tg==='all'?TR("全部"):tg==='cost'?TR("費用"):(SHORT[tg]||TG[tg]);
+const fwVal=v=>(v>0?'+':'−')+Math.abs(v)+'%';
+const fwName=x=>fwTgName(x.tg)+' '+fwVal(x.v);
+const fwColor=x=>fwGood(x)?(Math.abs(x.v)>=10?'#d4a017':'#1f9d55'):(Math.abs(x.v)>=10?'#c8102e':'#8a3fe0');
+const fwDur=()=>FW_DUR*(colB('fatelong')?2:1);
+const fwRate=()=>Math.max(0,rateBuf.reduce((a,r)=>a+r[1],0)/10);
+const fwNeed=()=>Math.ceil(fwRate()*600);   // 10 分鐘的收入
+const mmss=ms=>{const s=Math.max(0,Math.ceil(ms/1000)),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')};
+
+let FWV=null,FWDAY='',FWSPIN=false,FWRES=null;
+function buildFate(){
+  const box=$('fateBox');if(!box)return;
+  if(!has('p_fate')){FWV=null;
+    box.innerHTML=`<div class="fwLock"><div class="fwLockIc">🎡</div><h3>${TR("命運之輪")}</h3>
+      <p>${TR("每天換一次格子，轉到的效果會讓收益或遊玩費用上下浮動 1%～15%，持續 15 分鐘。有好有壞，看你的運氣。")}</p>
+      <button class="forgeBtn" id="fwOpen">${TR("花 {0} 枚運氣碎片開啟",FW_OPEN)}</button><p class="fwHint" id="fwOpenHint"></p></div>`;
+    $('fwOpen').onclick=()=>{if(S.shards<FW_OPEN)return;ask(TR("開啟命運之輪？"),TR("花 {0} 枚運氣碎片開啟命運之輪分頁。",FW_OPEN),()=>{S.shards-=FW_OPEN;S.perks.p_fate=true;log(TR("開啟了命運之輪！"));save();buildFate();render()})};
+    fwTick();return}
+  const segs=fwSegs();
+  box.innerHTML=`<div class="fwGrid"><div class="fwWheel"><div class="stage st3d st3d-fate" id="fwStage"></div></div>
+    <div class="fwSide">
+      <div class="fwCard"><h3>${TR("目前效果")}</h3><div id="fwNow"></div></div>
+      <div class="fwCard"><h3>${TR("轉動命運")}</h3>
+        <p class="fwRule">${TR("每 1 小時能轉 1 次。身上要有 10 分鐘收入以上的金幣，每次轉扣身上金幣的 10%。")}</p>
+        <div class="fwRow"><span>${TR("需要持有")}</span><b class="num" id="fwNeed">0</b></div>
+        <div class="fwRow"><span>${TR("這次花費")}</span><b class="num" id="fwCost">0</b></div>
+        <button class="forgeBtn" id="fwSpin">${TR("轉動命運")}</button><p class="fwHint" id="fwWhy"></p></div>
+      <div class="fwCard"><h3>${TR("今天的格子")} <small>${TR("每天 0 點換一次")}</small></h3>
+        <div class="fwList">${segs.map(x=>`<div class="fwSeg"><i style="background:${fwColor(x)}"></i><span>${fwTgName(x.tg)}</span><b style="color:${fwGood(x)?'#7ee2a0':'#ff8a9a'}">${fwVal(x.v)}</b></div>`).join('')}</div></div>
+    </div></div>`;
+  FWDAY=fw().day;FWV=null;
+  if(window.M3D){try{FWV=M3D.create('fate',$('fwStage'),{segs:segs.map(x=>({n:fwName(x),s:fwTgShort(x.tg)+fwVal(x.v),c:fwColor(x)})),title:TR("命運之輪")});if(fw().rot)FWV.setRot(fw().rot)}catch(e){FWV=null}}
+  $('fwSpin').onclick=fwSpin;
+  fwTick();
 }
-function fateTargets(sl){
-  const lv=L(sl,'w_range'),i=idx(sl);
-  if(lv>=2)return S.slots.filter((x,j)=>x&&j<S.open&&x!==sl);
-  let js=adj(i);
-  if(lv>=1){const r=Math.floor(i/COLS),c=i%COLS;for(const[dr,dc]of[[-1,-1],[-1,1],[1,-1],[1,1]]){const rr=r+dr,cc=c+dc;if(rr>=0&&rr<NSLOT/COLS&&cc>=0&&cc<COLS)js.push(rr*COLS+cc)}}
-  return js.filter(j=>j<S.open&&S.slots[j]).map(j=>S.slots[j]);
+function fwState(){const f=fw(),now=Date.now(),need=fwNeed();
+  if(FWSPIN)return {ok:false,why:TR("轉動中…")};
+  if((f.next||0)>now)return {ok:false,why:TR("下次可以轉：{0} 後",mmss(f.next-now)),need};
+  if(S.gold<=0||S.gold<need)return {ok:false,why:TR("金幣不夠：要有 {0} 以上（10 分鐘收入）",fmt(need)),need};
+  return {ok:true,why:'',need}}
+function fwSpin(){
+  if(!has('p_fate'))return;const st=fwState();if(!st.ok)return;
+  const f=fw(),segs=fwSegs(),k=Math.floor(Math.random()*segs.length),x=segs[k],cost=Math.floor(S.gold*.1);
+  S.gold-=cost;S.run=Math.max(0,S.run-cost);
+  f.next=Date.now()+FW_CD;f.spins=(f.spins||0)+1;
+  // 效果馬上記下來（轉到一半重新整理也不會不見），畫面等轉完才揭曉
+  const anim=FWV?(M3D.DUR.fate*1000+150):300;
+  f.eff={tg:x.tg,v:x.v,until:Date.now()+anim+fwDur()};
+  FWSPIN=true;FWRES=null;save();
+  if(FWV){f.rot=FWV.spinTo(k)}
+  if(S.sound)[0,.2,.4,.6,.85,1.1,1.4,1.7].forEach(t=>tone(700,.04,'triangle',.05,t));
+  fwTick();
+  setTimeout(()=>{FWSPIN=false;FWRES=x;sfx(fwGood(x)?'win':'stop');
+    log(TR("命運之輪：{0}，持續 {1} 分鐘",fwName(x),Math.round(fwDur()/60000)));
+    const n=$('fwStage');if(n)pop(n,fwName(x)+TR("！"),fwGood(x));
+    save();fwTick();render()},anim);
 }
-function spinFate(sl,free){
-  const r=rt(sl);if(r.spinning)return false;if(!pay(sl,free))return false;
-  const lw=L(sl,'w_luck'),ws=FATE.map(f=>f.k==='gold'||f.k==='again'?1+.5*lw:1),tot=ws.reduce((a,b)=>a+b,0);
-  let q=Math.random()*tot,k=0;for(;k<FATE.length;k++){q-=ws[k];if(q<0)break}k=Math.min(k,FATE.length-1);
-  if(!r.el){fateDone(sl,k);return true}
-  const m3=r.el.m3;
-  if(m3){r.spinning=true;r.rot=m3.spinTo(k);setTimeout(()=>{r.spinning=false;fateDone(sl,k)},M3D.DUR.fate*1000+150);return true}
-  r.spinning=true;const seg=360/FATE.length,cur=r.rot||0,target=-(k*seg);
-  const rot=cur-((cur%360)+360)%360+360*5+((target%360)+360)%360;
-  r.rot=rot;r.el.wh.style.transform=`rotate(${rot}deg)`;r.el.rres.textContent='';
-  if(S.sound)[0,.2,.4,.6,.85,1.1,1.4,1.7].forEach(t=>tone(700,.04,'triangle',AUTO?.015:.05,t));
-  setTimeout(()=>{r.spinning=false;fateDone(sl,k)},2000);
-  return true;
+function fwTick(){
+  const tb=$('tFate');if(tb){const dot=tb.querySelector('.dot');if(dot)dot.classList.toggle('hidden',!(has('p_fate')&&fwState().ok))}
+  if(S.tab!=='fate')return;
+  if(!has('p_fate')){const b=$('fwOpen'),h=$('fwOpenHint');if(b){b.disabled=S.shards<FW_OPEN;h.textContent=TR("目前有 {0} 枚運氣碎片",fmt(S.shards))}return}
+  if(fwDay()!==FWDAY&&!FWSPIN){buildFate();return}  // 過了午夜，換新的格子
+  const e=fwEff(),now=$('fwNow');
+  if(now){if(e&&!FWSPIN){const x={tg:e.tg,v:e.v};now.innerHTML=`<div class="fwEff" style="border-color:${fwColor(x)}"><b style="color:${fwGood(x)?'#7ee2a0':'#ff8a9a'}">${fwName(x)}</b><span>${TR("剩下 {0}",mmss(e.until-Date.now()))}</span></div>`}
+    else now.innerHTML=`<p class="fwHint">${FWSPIN?TR("轉動中…"):TR("目前沒有效果")}</p>`}
+  const st=fwState();
+  const nd=$('fwNeed'),cs=$('fwCost'),bt=$('fwSpin'),why=$('fwWhy');
+  if(nd)nd.textContent=fmt(fwNeed());if(cs)cs.textContent=fmt(Math.floor(S.gold*.1));
+  if(bt)bt.disabled=!st.ok;if(why)why.textContent=st.why;
 }
-function fateDone(sl,k){
-  const f=FATE[k],r=rt(sl);if(idx(sl)<0)return;
-  S.fateSeen=S.fateSeen||{};S.fateSeen[f.k]=1;
-  r.last=f.n;
-  if(r.el){if(r.el.rres){r.el.rres.textContent=f.n;r.el.rres.style.color=f.c}pop(r.el.stage,f.n+TR("！"),true)}
-  if(f.k==='again'){log(TR("#{0} 命運之輪：再轉一次！",idx(sl)+1));setTimeout(()=>spinFate(sl,true),700);return}
-  const dur=(15+3*L(sl,'w_dur'))*(colB('fatelong')?2:1)*1000,until=performance.now()+dur,ts=fateTargets(sl);
-  ts.forEach(x=>{rt(x).fate={k:f.k,n:f.n,c:f.c,until};const e=rt(x).el;if(e){e.root.classList.remove('zap');void e.root.offsetWidth;e.root.classList.add('zap')}});
-  sfx('win');log(TR("#{0} 命運之輪：{1}！影響 {2} 台機器 {3} 秒",idx(sl)+1,f.n,ts.length,dur/1000));
-}
+setInterval(fwTick,500);
 
 /* 運氣機器收藏館 — 10-machine-types.js */
 /* ---- machine types ---- */
@@ -8171,9 +8256,6 @@ const MT={
   dig:{n:TR("汪財挖寶"),perk:'p_dig',ups:DIG_UPS,btn:TR("開始挖寶"),cls:'dog',auto:'g_auto',int:gInt,d:TR("先記住寶物位置，再用鏟子挖出來，小心炸彈"),
     act:sl=>digAct(sl),draw:sl=>drawDig(sl),
     info:sl=>`<span>${TR("上一輪 <b>{0}</b>",rt(sl).last||'—')}</span>`},
-  fate:{n:TR("命運之輪"),perk:'p_fate',ups:FATE_UPS,btn:TR("轉動命運"),cls:'fate',auto:'w_auto',int:wInt,d:TR("轉出規則改寫，相鄰機器暫時變得很誇張"),
-    act:sl=>spinFate(sl,false),draw:sl=>drawFate(sl),
-    info:sl=>`<span>${TR("上一次 <b>{0}</b>",rt(sl).last||'—')}</span><span>${TR("影響 <b>{0} 台</b>",fateTargets(sl).length)}</span>`},
   push:{n:TR("推幣機"),perk:'p_push',ups:PUSH_UPS,btn:TR("投一枚硬幣"),cls:'gold',auto:'u_auto',int:uInt,d:TR("硬幣被推板擠到前緣掉下去就賺錢"),
     act:sl=>launchCoin(sl,null,false),draw:sl=>drawPush(sl),
     info:sl=>`<span>${rt(sl).last||'—'}</span>`},
@@ -8669,7 +8751,7 @@ function bStampNext(){let m=$('bstamp');if(m&&!m.classList.contains('hidden'))re
 /* 技能樹依機器分頁：每頁只顯示那台機器的技能，已擁有的收起來 */
 const PGROUP={coin:['p_coin2','p_auto','p_luck','p_hot'],dice:['p_dice','p_lead','p_six','p_pair'],card:['p_cards','p_leo','p_good','p_kx2'],
  slot:['p_slots','p_wild','p_flush'],plink:['p_plinko','p_gold','p_777'],roul:['p_roul','p_edge','p_hit','p_zero'],scratch:['p_scr','p_clover','p_diax'],
- dig:['p_dig','p_bone'],disc:['p_disc','p_fetch','p_lucky7'],push:['p_push','p_pgold','p_rain'],fate:['p_fate']};
+ dig:['p_dig','p_bone'],disc:['p_disc','p_fetch','p_lucky7'],push:['p_push','p_pgold','p_rain']};
 const grpOpen=g=>g==='coin'||has(MT[g].perk);
 let showOwned=false;
 function buildPerks(){
@@ -8780,8 +8862,8 @@ function ask(title,text,yes,single){
   $('modal').classList.remove('hidden');
   $('mYes').onclick=()=>{$('modal').classList.add('hidden');yes()};
 }
-const PAGES={mach:['pMach','tMach'],box:['pBox','tBox'],badge:['pBadge','tBadge'],ach:['pAch','tAch'],star:['pStar','tStar'],forge:['pForge','tForge'],zod:['pZod','tZod']};
-function tab(k){S.tab=k;for(const x in PAGES){$(PAGES[x][0]).classList.toggle('hidden',x!==k);$(PAGES[x][1]).setAttribute('aria-selected',x===k)}if(k==='box'||k==='badge'||k==='ach'||k==='zod')buildDex();window.scrollTo(0,0);save()}
+const PAGES={mach:['pMach','tMach'],box:['pBox','tBox'],badge:['pBadge','tBadge'],ach:['pAch','tAch'],star:['pStar','tStar'],forge:['pForge','tForge'],zod:['pZod','tZod'],fate:['pFate','tFate']};
+function tab(k){S.tab=k;for(const x in PAGES){$(PAGES[x][0]).classList.toggle('hidden',x!==k);$(PAGES[x][1]).setAttribute('aria-selected',x===k)}if(k==='box'||k==='badge'||k==='ach'||k==='zod')buildDex();if(k==='fate')buildFate();window.scrollTo(0,0);save()}
 for(const x in PAGES)$(PAGES[x][1]).addEventListener('click',()=>tab(x));
 $('mNo').addEventListener('click',()=>$('modal').classList.add('hidden'));
 $('btnForge').addEventListener('click',()=>{
@@ -8879,7 +8961,7 @@ $('help').addEventListener('click',e=>{if(e.target===$('help'))closeHelp()});
 function render(){
   $('sGold').textContent=fmt(S.gold);
   $('sShard').textContent=fmt(S.shards);
-  $('fwGold').textContent=fmt(S.gold);$('fwShard').textContent=fmt(S.shards);
+  {const fg=$('fwGold'),fs=$('fwShard');if(fg)fg.textContent=fmt(S.gold);if(fs)fs.textContent=fmt(S.shards)}
   $('sMult').textContent='×'+(+gm().toFixed(2));
   updFloor();
   $('btnSound').textContent=TR("音效：")+(S.sound?TR("開"):TR("關"));$('btnSound').setAttribute('aria-pressed',S.sound);
@@ -8925,9 +9007,11 @@ function tick(){
 
 $('btnSound').addEventListener('click',()=>{S.sound=!S.sound;render();save()});
 S.test=false; // 測試模式已移除；舊存檔若開著也一律關掉
+/* 2026-12-29 命運之輪改成獨立分頁：機台位上的命運之輪拿掉（之前買過命運之輪技能的人，分頁直接開放） */
+if(S.slots)S.slots=S.slots.map(x=>x&&x.t==='fate'?null:x);
 /* 2026-12-28 展示版（只放在 Claude 頁面）：第一次打開就全部解鎖、10 個機台位放滿，方便看每台機器的介紹和功能 */
 if(window.LM_SHOWCASE&&!S.showcase){
-  PERKS.forEach(p=>S.perks[p.id]=true);S.open=NSLOT;
+  PERKS.forEach(p=>S.perks[p.id]=true);S.perks.p_fate=true;S.open=NSLOT;
   const order=['coin','dice','card','slot','plink','roul','scratch','dig','disc','push'];
   S.slots=order.slice(0,NSLOT).map(t=>{const sl={t,lv:{},k:boughtN(t),id:++S.mid};S.bought[t]=sl.k+1;return sl});
   while(S.slots.length<NSLOT)S.slots.push(null);
@@ -9132,7 +9216,7 @@ const FireSave=(()=>{
 /* 自動更新（2026-12-25）：自己網站版每 60 秒檢查一次有沒有新版本（version.json），
    有的話先存檔再重新整理，讓正在玩的人也馬上拿到新功能和補償。claude.ai 版由 Claude 自己負責換新版。 */
 (()=>{
-  const BUILD='20261228153052';
+  const BUILD='20261229093641';
   if(!FireSave.ok||BUILD.startsWith('__'))return;
   const check=async()=>{if(document.hidden||SAVE_LOCK||anyModal())return;
     try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=await r.json();
