@@ -2844,17 +2844,19 @@ function diceEV(n,m,pair){const key=n+'_'+m+'_'+pair;if(_dEV[key])return _dEV[ke
 
 // 挖寶「挖掘耐力」各等級實測的平均獎金倍數（洞越多越難再挖到東西，所以不是直線）
 const DIG_F=[1,1.23,1.4,1.52,1.57,1.68,1.76,1.76,1.76];
+// 彈珠台每排數的平均倍率比（8 排 = 1；用 5 種發射偏差平均算出來：8 排 1.207、10 排 1.403、12 排 1.660）
+const PL_ROWF=[1,1.403/1.207,1.660/1.207];
 function playMul(sl){let k=gm()*tm(sl)/fwM(sl)*(1+colB(sl.t));  // 命運之輪的收益加成不算進遊玩費用，才有實際效果
   switch(sl.t){
     case'dice':k*=diceEV(1+L(sl,'d_cnt'),minFace(sl),has('p_pair'))/3.5;break;
     case'card':k*=(1+.25*L(sl,'k_mult'))*(has('p_kx2')?2:1);break;
     case'slot':k*=(LN[L(sl,'s_lines')]||5)/5;break;
-    case'plink':k*=has('p_gold')?1.4:1;break;
+    case'plink':k*=(has('p_gold')?1.4:1)*PL_ROWF[L(sl,'b_rows')];break;  // 2026-12-30 加排釘子平均獎金變高，費用跟著漲
     case'roul':k*=1+.15*L(sl,'r_pay');break;
     case'scratch':k*=1+.2*L(sl,'x_mult');break;
     case'dig':k*=DIG_F[Math.min(8,L(sl,'g_dig'))];break;
     case'disc':k*=(AUTO?5+L(sl,'f_aim')+(colB('discslow')?3:0):dartN(sl))/5;break;
-    case'push':k*=(1+9*(.05+.03*L(sl,'u_gold')))/1.45;break}
+    case'push':k*=(1+9*(.05+.03*L(sl,'u_gold')))/1.45*(1-2*gutW(L(sl,'u_wide')))/.6;break}  // 2026-12-30 加寬出口：前面掉出來的比例變多，費用跟著漲
   return k}
 /* 過熱：只有按下去馬上結算、可以一直連點的三台（骰子、撲克、推幣）。
    像一個會漏的水桶：每玩一次 +1，每秒漏掉「容許速度」那麼多；
@@ -9247,7 +9249,7 @@ const FireSave=(()=>{
 /* 自動更新（2026-12-25）：自己網站版每 60 秒檢查一次有沒有新版本（version.json），
    有的話先存檔再重新整理，讓正在玩的人也馬上拿到新功能和補償。claude.ai 版由 Claude 自己負責換新版。 */
 (()=>{
-  const BUILD='20261229120048';
+  const BUILD='20261230150143';
   if(!FireSave.ok||BUILD.startsWith('__'))return;
   const check=async()=>{if(document.hidden||SAVE_LOCK||anyModal())return;
     try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=await r.json();
