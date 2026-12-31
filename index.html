@@ -2860,20 +2860,21 @@ function playMul(sl){let k=gm()*tm(sl)/fwM(sl)*(1+colB(sl.t));  // 命運之輪�
   return k}
 /* 過熱：只有按下去馬上結算、可以一直連點的三台（骰子、撲克、推幣）。
    像一個會漏的水桶：每玩一次 +1，每秒漏掉「容許速度」那麼多；
-   容許速度 = 手動基本速度和自動速度取比較快的。桶子超過 HEAT_CAP 之後，每多 1 格費用 +6%，最多 ×2。
+   容許速度 = 手動基本速度（自動玩的次數不加熱度）。桶子超過 HEAT_CAP 之後，每多 1 格費用 +6%，最多 ×2。
    正常速度玩不會過熱；狂點時費用一路變貴，平均拿回會掉到 1 倍以下。 */
-const HEAT_CAP=12,HEAT_STEP=.06,HEAT_MAX=2;   // 2026-12-25 再放寬兩次：太快過熱
-const HEAT_BASE={dice:3.5,card:3,push:5.5};   // 手動容許速度（次／秒）
+const HEAT_CAP=20,HEAT_STEP=.06,HEAT_MAX=2;   // 2026-12-31 過熱線 12→20：一口氣狂點 20 下內不加價
+const HEAT_BASE={dice:6,card:5,push:7};   // 手動容許速度（次／秒）2026-12-31 提高到一般人正常快點以上（一般人連點約每秒 4～7 下）
 const HEAT_INT={dice:l=>dInt(l),card:l=>kInt(l),push:l=>uInt(l)};
 const HEAT_AUTO={dice:'d_auto',card:'k_auto',push:'u_auto'};
-function heatRate(sl){const al=L(sl,HEAT_AUTO[sl.t]);const ar=al>0?1000/HEAT_INT[sl.t](al):0;return Math.max(HEAT_BASE[sl.t],ar*1.1)}
+function heatRate(sl){return HEAT_BASE[sl.t]}  // 2026-12-31 自動玩不算熱度，所以只看手動容許速度
 function heatLv(sl){const r=rt(sl);if(!r.heat)return 0;const now=performance.now();return Math.max(0,r.heat-(now-r.heatT)/1000*heatRate(sl))}
 function heatM(sl){if(!HEAT_BASE[sl.t])return 1;const over=heatLv(sl)+1-HEAT_CAP;return over>0?Math.min(HEAT_MAX,1+HEAT_STEP*over):1}
 // 熱度百分比：0% 冷卻、超過過熱線（HEAT_CAP 格）開始加價、100% = 費用最多的 ×2
 const HEAT_FULL=HEAT_CAP-1+(HEAT_MAX-1)/HEAT_STEP;
 const HEAT_LINE=Math.round((HEAT_CAP-1)/HEAT_FULL*100);
 function heatPct(sl){return Math.min(100,Math.round(heatLv(sl)/HEAT_FULL*100))}
-function heatAdd(sl){if(!HEAT_BASE[sl.t])return;const r=rt(sl);r.heat=heatLv(sl)+1;r.heatT=performance.now()}
+function heatAdd(sl){if(!HEAT_BASE[sl.t]||AUTO)return;  // 自動玩的次數不加熱度
+  const r=rt(sl);r.heat=Math.min(HEAT_FULL+1,heatLv(sl)+1);r.heatT=performance.now()}
 // 命運之輪不直接產錢：費用約等於目前 20 秒的總收入（最少 1,600）
 function playCost(sl,noHeat){if(sl.t==='coin')return 0;const c0=PLAY_C0[sl.t];if(!c0)return 0;return Math.round(c0*playBase(sl)/PB0[sl.t]()*playMul(sl)*fwC()*(noHeat?1:heatM(sl)))}
 let _nmT=0;
@@ -9249,7 +9250,7 @@ const FireSave=(()=>{
 /* 自動更新（2026-12-25）：自己網站版每 60 秒檢查一次有沒有新版本（version.json），
    有的話先存檔再重新整理，讓正在玩的人也馬上拿到新功能和補償。claude.ai 版由 Claude 自己負責換新版。 */
 (()=>{
-  const BUILD='20261230150143';
+  const BUILD='20261231132600';
   if(!FireSave.ok||BUILD.startsWith('__'))return;
   const check=async()=>{if(document.hidden||SAVE_LOCK||anyModal())return;
     try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=await r.json();
